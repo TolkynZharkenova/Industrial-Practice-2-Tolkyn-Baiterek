@@ -1,0 +1,109 @@
+version: "3.9"
+
+services:
+  gateway:
+    image: nginx:stable-alpine
+    container_name: gateway
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - excel-checker
+      - excel-merge
+      - national-bank-excel
+      - nsfr-currency-excel
+      - pdf-pipeline
+    restart: unless-stopped
+
+  excel-checker:
+    build:
+      context: .
+      dockerfile: docker/excel-checker.Dockerfile
+    container_name: excel-checker
+    environment:
+      - DATA_DIR=/data/excel-checker
+    volumes:
+      - projects_data:/data
+      - ./template:/srv/excel-checker/template
+    restart: unless-stopped
+
+  excel-merge:
+    build:
+      context: .
+      dockerfile: docker/excel-merge.Dockerfile
+    container_name: excel-merge
+    environment:
+      - DATA_DIR=/data/excel-merge
+    volumes:
+      - projects_data:/data
+    restart: unless-stopped
+
+  national-bank-excel:
+    build:
+      context: .
+      dockerfile: docker/national-bank-excel.Dockerfile
+    container_name: national-bank-excel
+    environment:
+      - DATA_DIR=/data/national-bank-excel
+      - PYTHON_KEYRING_BACKEND=keyring.backends.null.Keyring
+      - DBUS_SESSION_BUS_ADDRESS=
+    volumes:
+      - projects_data:/data
+    restart: unless-stopped
+
+  nsfr-currency-excel:
+    build:
+      context: .
+      dockerfile: docker/nsfr-currency-excel.Dockerfile
+    container_name: nsfr-currency-excel
+    environment:
+      - DATA_DIR=/data/nsfr-currency-excel
+    volumes:
+      - projects_data:/data
+    restart: unless-stopped
+
+  pdf-pipeline:
+    build:
+      context: .
+      dockerfile: docker/pdf-pipeline.Dockerfile
+    container_name: pdf-pipeline
+    environment:
+      - DATA_DIR=/data/pdf-pipeline
+    volumes:
+      - projects_data:/data
+    restart: unless-stopped
+  
+  projects-dub-removal:
+    build:
+      context: .
+      dockerfile: docker/projects-dub-removal.Dockerfile
+    container_name: projects-dub-removal
+    environment:
+      - DATA_DIR=/data/projects-dub-removal
+    volumes:
+      - projects_data:/data
+    restart: unless-stopped
+
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n
+    ports:
+      - "5678:5678"
+    environment:
+      - GENERIC_TIMEZONE=Asia/Almaty
+      - TZ=Asia/Almaty
+      - N8N_HOST=0.0.0.0
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=http://localhost:5678/
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - projects_data:/data
+    restart: unless-stopped
+    depends_on:
+      - gateway
+
+volumes:
+  projects_data:
+  n8n_data:

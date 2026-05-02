@@ -1,0 +1,515 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "path": "aggregate",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "ac5a047e-100c-473c-be0b-f52bc3ffe5c7",
+      "name": "Webhook GET",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -944,
+        1056
+      ],
+      "webhookId": "aggregate-get"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<!DOCTYPE html>\n<html lang=\"ru\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>Загрузка Excel</title>\n  <style>\n    * { box-sizing: border-box; font-family: Arial, sans-serif; }\n    body { margin: 0; padding: 24px; min-height: 100vh; display: flex; justify-content: center; align-items: center; background: radial-gradient(circle at top left, #f0f4ff 0%, #e8eeff 40%, #f0f8ff 100%); }\n    .container { width: 100%; max-width: 900px; background: rgba(255,255,255,0.97); border: 1px solid #dde4f5; border-radius: 28px; padding: 36px; box-shadow: 0 18px 45px rgba(60,80,180,0.09); }\n    h1 { margin: 0 0 10px; text-align: center; font-size: 34px; font-weight: 800; color: #3d52b0; letter-spacing: -1px; }\n    p { margin: 0 0 26px; text-align: center; color: #5a6a9a; font-size: 17px; line-height: 1.5; }\n    .upload-box { border: 2px dashed #a0b0e8; border-radius: 22px; padding: 32px 24px; text-align: center; background: #f7f9ff; transition: 0.2s ease; margin-bottom: 22px; cursor: pointer; }\n    .upload-box.dragover { border-color: #3d52b0; background: #eef1ff; transform: scale(1.01); box-shadow: 0 0 0 6px rgba(61,82,176,0.10); }\n    .upload-title { font-size: 22px; font-weight: 700; color: #3d52b0; margin-bottom: 8px; }\n    .upload-subtitle { color: #7a8abf; font-size: 15px; margin-bottom: 18px; }\n    .file-trigger { display: inline-block; padding: 12px 26px; background: #3d52b0; color: #fff; border-radius: 14px; font-weight: 700; cursor: pointer; border: none; transition: 0.2s ease; font-size: 15px; }\n    .file-trigger:hover { background: #2e3e96; transform: translateY(-1px); }\n    input[type=\"file\"] { display: none; }\n    .file-list { margin-top: 18px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }\n    .file-list li { background: #fff; border: 1px solid #dde4f5; border-radius: 14px; padding: 12px 16px; color: #2d3a6b; font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }\n    .file-name { flex: 1; word-break: break-word; line-height: 1.3; }\n    .remove-btn { width: 32px; height: 32px; border: none; border-radius: 8px; background: #ef4444; color: #fff; font-size: 18px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: 0.2s; }\n    .remove-btn:hover { background: #dc2626; }\n    .actions { display: flex; gap: 14px; margin-top: 18px; }\n    .actions button { flex: 1; border: none; border-radius: 16px; padding: 16px; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.2s ease; }\n    .primary { background: linear-gradient(135deg, #3d52b0, #5b7fe8); color: #fff; box-shadow: 0 8px 20px rgba(61,82,176,0.20); }\n    .primary:hover { transform: translateY(-1px); filter: brightness(1.06); }\n    .primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }\n    .secondary { background: #f0f3ff; color: #3d52b0; border: 1px solid #c8d2f0; }\n    .secondary:hover { background: #e4e9ff; }\n    .status { margin-top: 20px; padding: 18px 20px; border-radius: 16px; font-size: 15px; display: none; font-weight: 600; white-space: pre-wrap; word-break: break-word; }\n    .status.success { background: #f0fff4; color: #1a7a3a; border: 1px solid #a3d9b5; display: block; }\n    .status.error { background: #fff2f2; color: #a11d1d; border: 1px solid #f5c2c2; display: block; }\n    .status.info { background: #f0f4ff; color: #3d52b0; border: 1px solid #b0c0f0; display: block; }\n    .result-block { margin-top: 20px; display: none; }\n    .result-block.visible { display: block; }\n    .result-title { font-weight: 700; color: #3d52b0; margin-bottom: 10px; font-size: 16px; }\n    .result-json { background: #f7f9ff; border: 1px solid #dde4f5; border-radius: 14px; padding: 16px; font-family: monospace; font-size: 13px; color: #2d3a6b; white-space: pre-wrap; word-break: break-word; max-height: 450px; overflow-y: auto; }\n    .download-btn { display: inline-block; margin-top: 10px; padding: 10px 18px; background: #22c55e; color: #fff; border-radius: 12px; font-weight: 700; font-size: 14px; text-decoration: none; transition: 0.2s; cursor: pointer; border: none; }\n    .download-btn:hover { background: #16a34a; }\n    .result-item { background: #fff; border: 1px solid #dde4f5; border-radius: 14px; padding: 14px; margin-top: 12px; }\n    .result-item h3 { margin: 0 0 8px; font-size: 15px; color: #2d3a6b; }\n    .problematic-block { margin-top: 8px; }\n    .problematic-title { font-weight: 700; color: #c05621; margin-bottom: 8px; font-size: 14px; }\n    .problematic-item { background: #fff7ed; border: 1px solid #fcd4a5; border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; font-size: 12px; color: #7c3a0a; }\n    @media (max-width: 600px) { .container { padding: 22px; } h1 { font-size: 26px; } .actions { flex-direction: column; } }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <h1>📊 Агрегация данных</h1>\n    <p>Загрузите один или несколько Excel-файлов (.xlsx, .xls)</p>\n\n    <div class=\"upload-box\" id=\"uploadBox\">\n      <div class=\"upload-title\">Перетащите файлы сюда</div>\n      <div class=\"upload-subtitle\">Можно выбрать сразу несколько файлов</div>\n      <label for=\"fileInput\" class=\"file-trigger\">Выбрать файлы</label>\n      <input type=\"file\" id=\"fileInput\" accept=\".xlsx,.xls\" multiple />\n      <ul class=\"file-list\" id=\"fileList\"></ul>\n    </div>\n\n    <div class=\"actions\">\n      <button class=\"secondary\" onclick=\"resetAll()\">Очистить</button>\n      <button class=\"primary\" id=\"runBtn\" onclick=\"runProcess()\">▶ Отправить</button>\n    </div>\n\n    <div id=\"status\" class=\"status\"></div>\n\n    <div class=\"result-block\" id=\"resultBlock\">\n      <div class=\"result-title\">✅ Результаты обработки:</div>\n      <div id=\"resultsContainer\"></div>\n      <div id=\"aggregateDownloadSection\" style=\"display:none; margin-top:16px;\"></div>\n    </div>\n  </div>\n\n  <script>\n    const BASE_URL = window.location.origin;\n    const POST_URL = window.location.href;\n    const DOWNLOAD_URL = BASE_URL + '/webhook/aggregate-download';\n\n    let selectedFiles = [];\n\n    const fileInput = document.getElementById('fileInput');\n    const fileList = document.getElementById('fileList');\n    const statusBox = document.getElementById('status');\n    const uploadBox = document.getElementById('uploadBox');\n    const runBtn = document.getElementById('runBtn');\n    const resultBlock = document.getElementById('resultBlock');\n    const resultsContainer = document.getElementById('resultsContainer');\n    const aggregateDownloadSection = document.getElementById('aggregateDownloadSection');\n\n    fileInput.addEventListener('change', (e) => {\n      addFiles(Array.from(e.target.files || []));\n      fileInput.value = '';\n    });\n\n    ['dragenter','dragover'].forEach(ev =>\n      uploadBox.addEventListener(ev, e => {\n        e.preventDefault();\n        e.stopPropagation();\n        uploadBox.classList.add('dragover');\n      })\n    );\n\n    ['dragleave','dragend','drop'].forEach(ev =>\n      uploadBox.addEventListener(ev, e => {\n        e.preventDefault();\n        e.stopPropagation();\n        uploadBox.classList.remove('dragover');\n      })\n    );\n\n    uploadBox.addEventListener('drop', e => {\n      addFiles(Array.from(e.dataTransfer.files || []));\n    });\n\n    function esc(s) {\n      return String(s).replace(/[&<>\"']/g, c => ({\n        '&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#039;'\n      }[c]));\n    }\n\n    function addFiles(files) {\n      const goodFiles = files.filter(file => /\\.xlsx?$/i.test(file.name));\n      const badCount = files.length - goodFiles.length;\n\n      for (const file of goodFiles) {\n        const exists = selectedFiles.some(f => f.name === file.name && f.size === file.size && f.lastModified === file.lastModified);\n        if (!exists) selectedFiles.push(file);\n      }\n\n      renderFileList();\n      hideStatus();\n      resultBlock.classList.remove('visible');\n\n      if (badCount > 0) {\n        showStatus('Некоторые файлы были пропущены: разрешены только .xlsx и .xls', 'error');\n      }\n    }\n\n    function renderFileList() {\n      fileList.innerHTML = '';\n      selectedFiles.forEach((file, index) => {\n        const li = document.createElement('li');\n        li.innerHTML = `\n          <span class=\"file-name\">${esc(file.name)} (${(file.size / 1024).toFixed(1)} KB)</span>\n          <button class=\"remove-btn\" onclick=\"removeFile(${index})\">×</button>\n        `;\n        fileList.appendChild(li);\n      });\n    }\n\n    function removeFile(index) {\n      selectedFiles.splice(index, 1);\n      renderFileList();\n    }\n\n    function resetAll() {\n      selectedFiles = [];\n      fileInput.value = '';\n      fileList.innerHTML = '';\n      hideStatus();\n      resultBlock.classList.remove('visible');\n      resultsContainer.innerHTML = '';\n      aggregateDownloadSection.innerHTML = '';\n      aggregateDownloadSection.style.display = 'none';\n    }\n\n    function showStatus(msg, type) {\n      statusBox.className = 'status ' + type;\n      statusBox.textContent = msg;\n    }\n\n    function hideStatus() {\n      statusBox.className = 'status';\n      statusBox.textContent = '';\n    }\n\n    async function downloadFile(jobId, filename) {\n      try {\n        const res = await fetch(DOWNLOAD_URL + '?job_id=' + encodeURIComponent(jobId));\n        if (!res.ok) throw new Error('Ошибка скачивания');\n        const blob = await res.blob();\n        const url = window.URL.createObjectURL(blob);\n        const a = document.createElement('a');\n        a.href = url;\n        a.download = filename || 'result.xlsx';\n        document.body.appendChild(a);\n        a.click();\n        window.URL.revokeObjectURL(url);\n        a.remove();\n      } catch (e) {\n        showStatus('Ошибка скачивания: ' + e.message, 'error');\n      }\n    }\n\n    function renderSingleResult(fileName, data, isError = false) {\n      const wrapper = document.createElement('div');\n      wrapper.className = 'result-item';\n\n      if (isError) {\n        wrapper.innerHTML = `\n          <h3>❌ ${esc(fileName)}</h3>\n          <div class=\"result-json\">${esc(data.error || 'Ошибка')}</div>\n        `;\n        resultsContainer.appendChild(wrapper);\n        return;\n      }\n\n      let problematicHtml = '';\n      if ((data.problematic_count || 0) > 0) {\n        problematicHtml = `\n          <div class=\"problematic-block\">\n            <div class=\"problematic-title\">⚠️ Проблемные записи: ${data.problematic_count}</div>\n            ${(data.problematic_details || []).map(p => `\n              <div class=\"problematic-item\">${esc(JSON.stringify(p))}</div>\n            `).join('')}\n          </div>\n        `;\n      }\n\n      wrapper.innerHTML = `\n        <h3>✅ ${esc(fileName)}</h3>\n        <div class=\"result-json\">${esc(JSON.stringify(data, null, 2))}</div>\n        ${problematicHtml}\n      `;\n      resultsContainer.appendChild(wrapper);\n    }\n\n    async function runProcess() {\n      if (selectedFiles.length === 0) {\n        showStatus('Сначала выберите хотя бы один Excel-файл', 'error');\n        return;\n      }\n\n      runBtn.disabled = true;\n      resultsContainer.innerHTML = '';\n      resultBlock.classList.remove('visible');\n      aggregateDownloadSection.innerHTML = '';\n      aggregateDownloadSection.style.display = 'none';\n\n      let ok = 0;\n      let failed = 0;\n      const completedJobs = [];\n\n      try {\n        for (let i = 0; i < selectedFiles.length; i++) {\n          const file = selectedFiles[i];\n          showStatus(`⏳ Обработка файла ${i + 1} из ${selectedFiles.length}: ${file.name}`, 'info');\n\n          try {\n            const formData = new FormData();\n            formData.append('file', file, file.name);\n\n            const response = await fetch(POST_URL, {\n              method: 'POST',\n              body: formData\n            });\n\n            const text = await response.text();\n\n            let data;\n            try {\n              data = JSON.parse(text);\n            } catch (e) {\n              throw new Error('Сервер вернул некорректный ответ: ' + text.slice(0, 300));\n            }\n\n            if (!data.success) {\n              throw new Error(data.message || 'Ошибка обработки');\n            }\n\n            renderSingleResult(file.name, data, false);\n\n            if (data.job_id) {\n              completedJobs.push({\n                fileName: file.name,\n                jobId: data.job_id\n              });\n            }\n\n            ok++;\n          } catch (err) {\n            renderSingleResult(file.name, { error: err.message }, true);\n            failed++;\n          }\n        }\n\n        resultBlock.classList.add('visible');\n\n        if (completedJobs.length > 0) {\n          const lastJob = completedJobs[completedJobs.length - 1];\n\n          aggregateDownloadSection.innerHTML = `\n            <button\n              class=\"download-btn\"\n              onclick=\"downloadFile('${esc(lastJob.jobId)}', 'aggregated_result.xlsx')\">\n              ⬇ Скачать агрегированные данные\n            </button>\n          `;\n          aggregateDownloadSection.style.display = 'block';\n        }\n\n        if (failed === 0) {\n          showStatus(`✅ Успешно обработано файлов: ${ok}`, 'success');\n        } else if (ok > 0) {\n          showStatus(`⚠️ Обработано: ${ok}, с ошибкой: ${failed}`, 'info');\n        } else {\n          showStatus(`❌ Все файлы завершились с ошибкой (${failed})`, 'error');\n        }\n      } finally {\n        runBtn.disabled = false;\n      }\n    }\n  </script>\n</body>\n</html>",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "bd59fe59-5321-4df2-a392-9965f785084e",
+      "name": "Return HTML Form",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -736,
+        1056
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "aggregate",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1436812-e384-4776-9679-418506119fde",
+      "name": "Webhook POST",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -944,
+        1328
+      ],
+      "webhookId": "aggregate-post"
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputItem = $input.first();\nconst binaryData = inputItem.binary || {};\nconst binaryKey = Object.keys(binaryData)[0] || 'data';\n\nconst filename =\n  binaryData[binaryKey]?.fileName ||\n  inputItem.json.body?.filename ||\n  inputItem.json.body?.name ||\n  'unknown.xlsx';\n\nconst match = filename.match(/\\d{4}\\.\\d{2}\\.\\d{2}\\s+(\\w+)/);\nconst company = match ? match[1] : 'UNKNOWN';\n\nreturn [{\n  json: { company, filename, binaryKey },\n  binary: binaryData\n}];"
+      },
+      "id": "8121257f-1025-47c9-b0af-628922e5b4c7",
+      "name": "Extract Company",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -736,
+        1328
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://gateway:8080/excel-checker/upload",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "={{ $json.binaryKey }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "894a7e94-dcc6-40a6-be63-a7dde0c93bbb",
+      "name": "Upload to API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        -528,
+        1328
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://gateway:8080/excel-checker/process/{{ $json.upload_id }}",
+        "options": {}
+      },
+      "id": "f71f82b2-53bc-4023-b3a5-8ad6f517c020",
+      "name": "Start Processing",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        -320,
+        1328
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "store-job-id",
+              "name": "job_id",
+              "value": "={{ $json.job_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2c3bccdb-aad5-4469-8b59-21da3e816fdb",
+      "name": "Store Job ID",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -112,
+        1328
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 3,
+        "unit": "seconds"
+      },
+      "id": "63d20585-6a74-448f-afc0-711202f4ee37",
+      "name": "Wait 3s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [
+        96,
+        1328
+      ],
+      "webhookId": "2ac4aae0-3679-4e94-bb7d-c3989f039b74"
+    },
+    {
+      "parameters": {
+        "url": "=http://gateway:8080/excel-checker/status/{{ $json.job_id }}",
+        "options": {}
+      },
+      "id": "c92d4f79-d2b8-424e-9e1f-650d7df50574",
+      "name": "Check Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        304,
+        1328
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const current = $input.first().json;\nreturn [{\n  json: {\n    status: current.status,\n    job_id: current.job_id || $('Store Job ID').first().json.job_id\n  }\n}];"
+      },
+      "id": "044aaa2d-58d9-4873-b39e-42e26c94af08",
+      "name": "Preserve Job ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        512,
+        1328
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "check-status-completed",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f26abe93-d581-4bef-ad70-d348b5765cb8",
+      "name": "Is Completed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        720,
+        1328
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=http://gateway:8080/excel-checker/problematic/{{ $json.job_id }}",
+        "options": {}
+      },
+      "id": "ba6cc0d9-8efd-4e8f-979f-2642587bf801",
+      "name": "Get Problematic",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        928,
+        1328
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const current = $input.first().json || {};\nconst job_id = current.job_id || $('Store Job ID').first().json.job_id;\n\nconst problematicCount =\n  typeof current.count === 'number'\n    ? current.count\n    : 0;\n\nconst problematicDetails =\n  Array.isArray(current.problematic)\n    ? current.problematic\n    : [];\n\nreturn [{\n  json: {\n    success: true,\n    message: 'Агрегация завершена',\n    job_id,\n    problematic_count: problematicCount,\n    problematic_details: problematicDetails\n  }\n}];"
+      },
+      "id": "62a1ae49-933d-4469-be6a-4e888357b0f6",
+      "name": "Format Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1136,
+        1328
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      },
+      "id": "51da5f5c-d91f-43ad-8793-83f19a39073e",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1344,
+        1328
+      ]
+    },
+    {
+      "parameters": {
+        "path": "aggregate-download",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -928,
+        1552
+      ],
+      "id": "527e9786-3b76-4b79-b11a-1bae9b0e5566",
+      "name": "Webhook",
+      "webhookId": "073c1b18-87b6-4ed8-8d5d-5c9e7e5513b8"
+    },
+    {
+      "parameters": {
+        "jsCode": "const job_id =\n  $json.query?.job_id ||\n  $json.params?.job_id ||\n  '';\n\nif (!job_id) {\n  throw new Error('job_id не передан');\n}\n\nreturn [\n  {\n    json: { job_id }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -720,
+        1552
+      ],
+      "id": "3c7c5726-7c98-4b99-9d91-814f777b359a",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "url": "=http://gateway:8080/excel-checker/download/{{ $json.job_id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -512,
+        1552
+      ],
+      "id": "fe0de77b-dfec-48c4-8b42-93327cadf2a8",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "responseDataSource": "set",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              },
+              {
+                "name": "Content-Disposition",
+                "value": "attachment; filename=\"aggregated_result.xlsx\""
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -304,
+        1552
+      ],
+      "id": "a24b6a86-7f48-4ca2-8847-d9e6b847ae8f",
+      "name": "Respond to Webhook1"
+    }
+  ],
+  "connections": {
+    "Webhook GET": {
+      "main": [
+        [
+          {
+            "node": "Return HTML Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook POST": {
+      "main": [
+        [
+          {
+            "node": "Extract Company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Company": {
+      "main": [
+        [
+          {
+            "node": "Upload to API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload to API": {
+      "main": [
+        [
+          {
+            "node": "Start Processing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Processing": {
+      "main": [
+        [
+          {
+            "node": "Store Job ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Job ID": {
+      "main": [
+        [
+          {
+            "node": "Wait 3s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 3s": {
+      "main": [
+        [
+          {
+            "node": "Check Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Status": {
+      "main": [
+        [
+          {
+            "node": "Preserve Job ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preserve Job ID": {
+      "main": [
+        [
+          {
+            "node": "Is Completed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Completed?": {
+      "main": [
+        [
+          {
+            "node": "Get Problematic",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 3s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Problematic": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Response": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "58562c3e5ff3c6f0a83a3f8ebe938c1ec19011c66e8ff1620af2e0006c0b71f8"
+  }
+}

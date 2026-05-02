@@ -1,0 +1,398 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "path": "excel-merge",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -208,
+        32
+      ],
+      "id": "395d8c42-8703-452e-ab0b-902c091f6502",
+      "name": "Webhook",
+      "webhookId": "64834286-cfcb-47c9-973b-dbfc9312f2e3"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<!DOCTYPE html>\n<html lang=\"ru\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>Excel Merge</title>\n  <style>\n    * {\n      box-sizing: border-box;\n      font-family: Arial, sans-serif;\n    }\n\n    body {\n      margin: 0;\n      padding: 24px;\n      min-height: 100vh;\n      display: flex;\n      justify-content: center;\n      align-items: center;\n      background:\n        radial-gradient(circle at top left, #fffdf2 0%, #faf8ef 40%, #f3f8ee 100%);\n    }\n\n    .container {\n      width: 100%;\n      max-width: 760px;\n      background: rgba(255, 255, 255, 0.96);\n      border: 1px solid #eef1dc;\n      border-radius: 28px;\n      padding: 34px;\n      box-shadow: 0 18px 45px rgba(120, 140, 70, 0.08);\n      backdrop-filter: blur(6px);\n    }\n\n    h1 {\n      margin: 0 0 10px;\n      text-align: center;\n      font-size: 36px;\n      font-weight: 800;\n      color: #7a8f16;\n      letter-spacing: -1px;\n    }\n\n    p {\n      margin: 0 0 26px;\n      text-align: center;\n      color: #667048;\n      font-size: 18px;\n      line-height: 1.45;\n    }\n\n    .upload-box {\n      border: 2px dashed #cfdc8a;\n      border-radius: 22px;\n      padding: 28px 24px;\n      text-align: center;\n      background: #fcfdf8;\n      transition: 0.2s ease;\n      margin-bottom: 22px;\n    }\n\n    .upload-box.dragover {\n      border-color: #9cb53d;\n      background: #f9fce9;\n      transform: scale(1.01);\n      box-shadow: 0 0 0 6px rgba(178, 203, 79, 0.12);\n    }\n\n    .upload-title {\n      font-size: 24px;\n      font-weight: 700;\n      color: #5f6f12;\n      margin-bottom: 10px;\n    }\n\n    .upload-subtitle {\n      color: #7a825f;\n      font-size: 15px;\n      margin-bottom: 18px;\n    }\n\n    .file-trigger {\n      display: inline-block;\n      padding: 12px 22px;\n      background: #dfe65e;\n      color: #3e4a11;\n      border-radius: 14px;\n      font-weight: 700;\n      cursor: pointer;\n      border: none;\n      transition: 0.2s ease;\n      box-shadow: 0 6px 18px rgba(192, 202, 79, 0.16);\n    }\n\n    .file-trigger:hover {\n      transform: translateY(-1px);\n      background: #d7df53;\n    }\n\n    input[type=\"file\"] {\n      display: none;\n    }\n\n    .drop-hint {\n      margin-top: 14px;\n      font-size: 14px;\n      color: #7f8666;\n    }\n\n    .file-list {\n      margin-top: 22px;\n      padding: 0;\n      list-style: none;\n      display: flex;\n      flex-direction: column;\n      gap: 10px;\n    }\n\n    .file-list li {\n      background: #ffffff;\n      border: 1px solid #e8ecd3;\n      border-radius: 14px;\n      padding: 12px 14px;\n      color: #42482f;\n      font-size: 14px;\n      display: flex;\n      justify-content: space-between;\n      align-items: center;\n      gap: 12px;\n      text-align: left;\n    }\n\n    .file-name {\n      flex: 1;\n      word-break: break-word;\n      line-height: 1.3;\n    }\n\n    .remove-btn {\n      width: 50px;\n      height: 30px;\n      min-width: 30px;\n      border: none;\n      border-radius: 8px;\n      background: #ef4444;\n      color: #fff;\n      font-size: 16px;\n      font-weight: 700;\n      cursor: pointer;\n      display: flex;\n      align-items: center;\n      justify-content: center;\n      padding: 0;\n      transition: 0.2s ease;\n      flex-shrink: 0;\n    }\n\n    .remove-btn:hover {\n      background: #dc2626;\n      transform: scale(1.05);\n    }\n\n    .actions {\n      display: flex;\n      gap: 14px;\n      margin-top: 18px;\n    }\n\n    button {\n      border: none;\n      border-radius: 16px;\n      padding: 16px;\n      font-size: 16px;\n      font-weight: 700;\n      cursor: pointer;\n      transition: 0.2s ease;\n    }\n\n    .actions button {\n      flex: 1;\n    }\n\n    .primary {\n      background: linear-gradient(135deg, #e7db59, #9bd449);\n      color: #2f3908;\n      box-shadow: 0 8px 20px rgba(170, 190, 60, 0.18);\n    }\n\n    .primary:hover {\n      transform: translateY(-1px);\n      filter: brightness(1.01);\n    }\n\n    .secondary {\n      background: #f6f7ef;\n      color: #566032;\n      border: 1px solid #e3e8ca;\n    }\n\n    .secondary:hover {\n      background: #eef1e4;\n    }\n\n    .status {\n      margin-top: 18px;\n      padding: 16px 18px;\n      border-radius: 16px;\n      font-size: 15px;\n      display: none;\n      text-align: center;\n      font-weight: 700;\n      white-space: pre-line;\n    }\n\n    .status.success {\n      background: #f6faeb;\n      color: #577115;\n      border: 1px solid #d6e7a1;\n    }\n\n    .status.error {\n      background: #fff2f2;\n      color: #a11d1d;\n      border: 1px solid #f5c2c2;\n    }\n\n    .status.info {\n      background: #fffbea;\n      color: #7d6b12;\n      border: 1px solid #efe0a0;\n    }\n\n    @media (max-width: 640px) {\n      .container {\n        padding: 22px;\n        border-radius: 22px;\n      }\n\n      h1 {\n        font-size: 34px;\n      }\n\n      p {\n        font-size: 16px;\n      }\n\n      .actions {\n        flex-direction: column;\n      }\n    }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <h1>Excel Merge</h1>\n    <p>Загрузите несколько Excel-файлов</p>\n\n    <div class=\"upload-box\" id=\"uploadBox\">\n      <div class=\"upload-title\">Перетащите файлы сюда</div>\n      <div class=\"upload-subtitle\">или выберите их вручную</div>\n\n      <label for=\"fileInput\" class=\"file-trigger\">Выбрать файлы</label>\n      <input type=\"file\" id=\"fileInput\" accept=\".xlsx\" multiple />\n\n      <ul class=\"file-list\" id=\"fileList\"></ul>\n    </div>\n\n    <div class=\"actions\">\n      <button class=\"secondary\" onclick=\"resetAll()\">Очистить</button>\n      <button class=\"primary\" onclick=\"runProcess()\">Run</button>\n    </div>\n\n    <div id=\"status\" class=\"status info\"></div>\n  </div>\n\n  <script>\n    const N8N_BASE = \"http://localhost:5678/webhook\";\n\n    let selectedFiles = [];\n\n    const fileInput = document.getElementById(\"fileInput\");\n    const fileList = document.getElementById(\"fileList\");\n    const statusBox = document.getElementById(\"status\");\n    const uploadBox = document.getElementById(\"uploadBox\");\n\n    fileInput.addEventListener(\"change\", (e) => {\n      addFiles(Array.from(e.target.files));\n      fileInput.value = \"\";\n    });\n\n    [\"dragenter\", \"dragover\"].forEach(eventName => {\n      uploadBox.addEventListener(eventName, (e) => {\n        e.preventDefault();\n        e.stopPropagation();\n        uploadBox.classList.add(\"dragover\");\n      });\n    });\n\n    [\"dragleave\", \"dragend\", \"drop\"].forEach(eventName => {\n      uploadBox.addEventListener(eventName, (e) => {\n        e.preventDefault();\n        e.stopPropagation();\n        uploadBox.classList.remove(\"dragover\");\n      });\n    });\n\n    uploadBox.addEventListener(\"drop\", (e) => {\n      const droppedFiles = Array.from(e.dataTransfer.files).filter(file =>\n        file.name.toLowerCase().endsWith(\".xlsx\")\n      );\n      addFiles(droppedFiles);\n    });\n\n    function addFiles(files) {\n      for (const file of files) {\n        const exists = selectedFiles.some(\n          f =>\n            f.name === file.name &&\n            f.size === file.size &&\n            f.lastModified === file.lastModified\n        );\n        if (!exists) {\n          selectedFiles.push(file);\n        }\n      }\n      renderFileList();\n    }\n\n    function renderFileList() {\n      fileList.innerHTML = \"\";\n\n      selectedFiles.forEach((file, index) => {\n        const li = document.createElement(\"li\");\n        li.innerHTML = `\n          <span class=\"file-name\">${escapeHtml(file.name)}</span>\n          <button class=\"remove-btn\" onclick=\"removeFile(${index})\">×</button>\n        `;\n        fileList.appendChild(li);\n      });\n    }\n\n    function removeFile(index) {\n      selectedFiles.splice(index, 1);\n      renderFileList();\n    }\n\n    function showStatus(message, type = \"info\") {\n      statusBox.style.display = \"block\";\n      statusBox.className = `status ${type}`;\n      statusBox.textContent = message;\n    }\n\n    function hideStatus() {\n      statusBox.style.display = \"none\";\n      statusBox.textContent = \"\";\n    }\n\n    function escapeHtml(str) {\n      return String(str)\n        .replaceAll(\"&\", \"&amp;\")\n        .replaceAll(\"<\", \"&lt;\")\n        .replaceAll(\">\", \"&gt;\")\n        .replaceAll('\"', \"&quot;\")\n        .replaceAll(\"'\", \"&#039;\");\n    }\n\n    async function resetAll() {\n      try {\n        hideStatus();\n\n        const response = await fetch(`${N8N_BASE}/excel-reset`, {\n          method: \"POST\"\n        });\n\n        if (!response.ok) {\n          const text = await response.text();\n          throw new Error(text || \"Ошибка reset\");\n        }\n\n        selectedFiles = [];\n        renderFileList();\n      } catch (error) {\n        showStatus(\"Ошибка при очистке: \" + error.message, \"error\");\n      }\n    }\n\n    async function runProcess() {\n      try {\n        if (selectedFiles.length === 0) {\n          showStatus(\"Сначала выбери хотя бы один .xlsx файл\", \"error\");\n          return;\n        }\n\n        showStatus(\"Шаг 1/4: очистка...\", \"info\");\n\n        const resetResponse = await fetch(`${N8N_BASE}/excel-reset`, {\n          method: \"POST\"\n        });\n\n        if (!resetResponse.ok) {\n          const text = await resetResponse.text();\n          throw new Error(text || \"Ошибка reset\");\n        }\n\n        showStatus(\"Шаг 2/4: загрузка файлов...\", \"info\");\n\n        const formData = new FormData();\n        for (const file of selectedFiles) {\n          formData.append(\"files\", file);\n        }\n\n        const uploadResponse = await fetch(`${N8N_BASE}/excel-upload`, {\n          method: \"POST\",\n          body: formData\n        });\n\n        const uploadText = await uploadResponse.text();\n        let uploadData;\n\n        try {\n          uploadData = uploadText ? JSON.parse(uploadText) : {};\n        } catch {\n          uploadData = { message: uploadText };\n        }\n\n        if (!uploadResponse.ok) {\n          throw new Error(\n            uploadData.detail ||\n            uploadData.message ||\n            \"Ошибка загрузки\"\n          );\n        }\n\n        showStatus(\"Шаг 3/4: обработка...\", \"info\");\n\n        const processResponse = await fetch(`${N8N_BASE}/excel-process`, {\n          method: \"POST\"\n        });\n\n        const processText = await processResponse.text();\n        let processData;\n\n        try {\n          processData = processText ? JSON.parse(processText) : {};\n        } catch {\n          processData = { message: processText };\n        }\n\n        if (!processResponse.ok) {\n          throw new Error(\n            processData.detail ||\n            processData.message ||\n            \"Ошибка обработки\"\n          );\n        }\n\n        if (processData.success === false) {\n          throw new Error(processData.message || \"Обработка не выполнена\");\n        }\n\n        showStatus(\"Шаг 4/4: скачивание...\", \"info\");\n\n        const downloadUrl = `${N8N_BASE}/excel-download`;\n        const link = document.createElement(\"a\");\n        link.href = downloadUrl;\n        link.download = \"merged.xlsx\";\n        document.body.appendChild(link);\n        link.click();\n        link.remove();\n\n        showStatus(\"Файлы успешно объединены\", \"success\");\n\n      } catch (error) {\n        showStatus(\"Ошибка: \" + error.message, \"error\");\n      }\n    }\n  </script>\n</body>\n</html>",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        32
+      ],
+      "id": "3f2ef982-bd01-4aaa-8659-5665b205a277",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "/excel-reset",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -208,
+        208
+      ],
+      "id": "ea22c341-9896-4c01-a45e-1ec224cf0567",
+      "name": "reset",
+      "webhookId": "32fdd869-0fa2-444e-a301-de7296bda06c"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://gateway:8080/excel-merge/reset",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        0,
+        208
+      ],
+      "id": "1cf12081-755f-4cb5-897d-4b0edeb2f908",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        208,
+        208
+      ],
+      "id": "c0c93557-ff68-4773-884b-bf177e0f7e27",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "/excel-upload",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -208,
+        432
+      ],
+      "id": "d30efa8c-6f54-4983-9dd7-a1ca7e66b91d",
+      "name": "upload",
+      "webhookId": "54665a27-ef7d-4cf0-b41f-9025e3280d13"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://gateway:8080/excel-merge/upload",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "files",
+              "inputDataFieldName": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        208,
+        432
+      ],
+      "id": "a8598048-1eea-4857-85aa-4b58183c6fc3",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        432
+      ],
+      "id": "d2853276-469d-440a-9c6a-e09b51c9772f",
+      "name": "Respond to Webhook2"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "/excel-process",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -208,
+        624
+      ],
+      "id": "f8bd5d8b-f40d-41e6-87a0-a7530c41f57a",
+      "name": "process",
+      "webhookId": "890f0afc-e7ec-4980-8f38-c372309c174e"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://gateway:8080/excel-merge/process",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        0,
+        624
+      ],
+      "id": "900fb1b1-c0de-4fd7-a440-da408ee5b637",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        208,
+        624
+      ],
+      "id": "8e187a7b-747f-4160-b7d7-fd847135d4d2",
+      "name": "Respond to Webhook3"
+    },
+    {
+      "parameters": {
+        "path": "/excel-download",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -208,
+        816
+      ],
+      "id": "0172e41c-b2cf-40de-adb3-840abaeb41a1",
+      "name": "download",
+      "webhookId": "0bf1e90c-f039-4d2e-b9a6-6709c0190dfa"
+    },
+    {
+      "parameters": {
+        "url": "http://gateway:8080/excel-merge/download",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        0,
+        816
+      ],
+      "id": "28f95f13-fed4-4fae-b1f8-7b0a486ba529",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "responseDataSource": "set",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Disposition",
+                "value": "attachment; filename=\"merged.xlsx\""
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        208,
+        816
+      ],
+      "id": "0424802f-f08d-4b95-8eec-0455ee7156bd",
+      "name": "Respond to Webhook4"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst output = [];\n\nfor (const item of items) {\n  for (const [key, value] of Object.entries(item.binary || {})) {\n    output.push({\n      json: {\n        sourceKey: key,\n        fileName: value.fileName || key,\n      },\n      binary: {\n        file: value\n      }\n    });\n  }\n}\n\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        432
+      ],
+      "id": "72e8ebd4-b326-4278-87f2-c4b9d22a0705",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      success: true,\n      uploaded: $input.all().length,\n      message: `Загружено файлов: ${$input.all().length}`\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        432
+      ],
+      "id": "670acfc6-c1c3-4684-8e5c-886fe3325e3f",
+      "name": "Code in JavaScript1"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "reset": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "upload": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "process": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "download": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "58562c3e5ff3c6f0a83a3f8ebe938c1ec19011c66e8ff1620af2e0006c0b71f8"
+  }
+}

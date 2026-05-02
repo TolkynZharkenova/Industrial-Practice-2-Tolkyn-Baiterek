@@ -1,0 +1,339 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "path": "excel-ui",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "49b8d376-ce86-4e40-b06e-52576d0610bc",
+      "name": "Webhook",
+      "webhookId": "71b8d927-1e81-4fc8-8207-3301105339f3"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<!DOCTYPE html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"UTF-8\" />\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n<title>Excel Processor</title>\n\n<style>\n* {\n  box-sizing: border-box;\n}\n\nbody {\n  margin: 0;\n  min-height: 100vh;\n  font-family: \"Segoe UI\", sans-serif;\n  background:\n    radial-gradient(circle at top, rgba(147, 197, 253, 0.18), transparent 35%),\n    linear-gradient(180deg, #f0f7ff 0%, #eaf4ff 100%);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 24px;\n  color: #1e293b;\n}\n\n.container {\n  width: 100%;\n  max-width: 720px;\n  background: rgba(255, 255, 255, 0.96);\n  border: 1px solid rgba(147, 197, 253, 0.25);\n  border-radius: 24px;\n  padding: 32px;\n  box-shadow:\n    0 20px 50px rgba(37, 99, 235, 0.08),\n    0 8px 20px rgba(15, 23, 42, 0.05);\n  backdrop-filter: blur(6px);\n}\n\n.header {\n  text-align: center;\n  margin-bottom: 28px;\n}\n\n.header h1 {\n  margin: 0 0 10px;\n  font-size: 30px;\n  font-weight: 700;\n  color: #1d4ed8;\n}\n\n.upload {\n  border: 2px dashed #93c5fd;\n  background: linear-gradient(180deg, #f8fbff 0%, #f2f8ff 100%);\n  padding: 24px;\n  border-radius: 20px;\n  margin-bottom: 20px;\n  transition: 0.25s ease;\n}\n\n.upload:hover {\n  border-color: #60a5fa;\n  box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.15);\n}\n\n.upload-label {\n  display: block;\n  margin-bottom: 14px;\n  font-size: 15px;\n  font-weight: 600;\n  color: #2563eb;\n}\n\ninput[type=\"file\"] {\n  width: 100%;\n  padding: 12px;\n  border: 1px solid #dbeafe;\n  border-radius: 12px;\n  background: white;\n  cursor: pointer;\n}\n\n.file-list {\n  margin-top: 16px;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n\n.file-item {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 12px;\n  background: #f1f5ff;\n  border: 1px solid #dbeafe;\n  padding: 12px 14px;\n  border-radius: 12px;\n  font-size: 14px;\n  transition: 0.2s ease;\n}\n\n.file-item:hover {\n  transform: translateY(-1px);\n  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.08);\n}\n\n.file-name {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  flex: 1;\n  color: #334155;\n}\n\n.remove-btn {\n  width: 28px;\n  height: 28px;\n  min-width: 28px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  border-radius: 6px;\n  border: none;\n  background: #fee2e2;\n  color: #ef4444;\n  font-size: 14px;\n  font-weight: bold;\n  cursor: pointer;\n  flex-shrink: 0;\n  transition: 0.2s ease;\n}\n\n.remove-btn:hover {\n  background: #fecaca;\n  transform: scale(1.1);\n}\n\n.buttons {\n  display: flex;\n  justify-content: center;\n  gap: 14px;\n  margin: 24px 0 20px;\n  flex-wrap: wrap;\n}\n\nbutton,\n.download-btn {\n  min-width: 180px;\n  padding: 13px 18px;\n  border-radius: 12px;\n  border: none;\n  font-size: 15px;\n  font-weight: 600;\n  cursor: pointer;\n  transition: 0.2s ease;\n  text-decoration: none;\n  text-align: center;\n}\n\n.run-btn {\n  background: linear-gradient(135deg, #2563eb, #3b82f6);\n  color: white;\n  box-shadow: 0 10px 20px rgba(37, 99, 235, 0.18);\n}\n\n.run-btn:hover {\n  transform: translateY(-1px);\n  box-shadow: 0 14px 28px rgba(37, 99, 235, 0.24);\n}\n\n.reset-btn {\n  background: #e5e7eb;\n  color: #334155;\n}\n\n.reset-btn:hover {\n  background: #dbe3ea;\n  transform: translateY(-1px);\n}\n\n.download-btn {\n  display: none;\n  margin: 0 auto;\n  background: #eff6ff;\n  color: #1d4ed8;\n  border: 1px solid #bfdbfe;\n}\n\n.download-btn:hover {\n  background: #dbeafe;\n  transform: translateY(-1px);\n}\n\n.status {\n  background: linear-gradient(180deg, #f8fbff 0%, #f9fafb 100%);\n  border: 1px solid #dbeafe;\n  padding: 16px 18px;\n  border-radius: 14px;\n  min-height: 58px;\n  white-space: pre-wrap;\n  font-size: 14px;\n  color: #334155;\n  line-height: 1.5;\n  margin-bottom: 18px;\n}\n\n.empty-note {\n  margin-top: 12px;\n  font-size: 13px;\n  color: #94a3b8;\n  text-align: center;\n}\n\n@media (max-width: 640px) {\n  .container {\n    padding: 22px;\n    border-radius: 20px;\n  }\n\n  .header h1 {\n    font-size: 24px;\n  }\n\n  button,\n  .download-btn {\n    width: 100%;\n  }\n\n  .buttons {\n    flex-direction: column;\n  }\n}\n</style>\n</head>\n\n<body>\n<div class=\"container\">\n  <div class=\"header\">\n    <h1>Обработка Excel</h1>\n  </div>\n\n  <div class=\"upload\">\n    <label class=\"upload-label\" for=\"files\">Выберите Excel-файлы</label>\n    <input type=\"file\" id=\"files\" multiple accept=\".xlsx\" />\n    <div id=\"fileList\" class=\"file-list\"></div>\n    <div id=\"emptyNote\" class=\"empty-note\">Файлы пока не выбраны</div>\n  </div>\n\n  <div class=\"buttons\">\n    <button class=\"run-btn\" onclick=\"runProcess()\">Запустить</button>\n    <button class=\"reset-btn\" onclick=\"resetAll()\">Сбросить</button>\n  </div>\n\n  <div id=\"status\" class=\"status\">Ожидание...</div>\n\n  <a id=\"downloadBtn\" class=\"download-btn\" href=\"#\" download=\"result.xlsx\">Скачать результат</a>\n</div>\n\n<script>\nconst N8N_BASE = 'http://localhost:5678/webhook';\nconst API_BASE = 'http://localhost:8080/nsfr-currency-excel';\n// change api base\n\nconst fileInput = document.getElementById('files');\nconst fileListUI = document.getElementById('fileList');\nconst statusBox = document.getElementById('status');\nconst emptyNote = document.getElementById('emptyNote');\nconst downloadBtn = document.getElementById('downloadBtn');\n\nlet selectedFiles = [];\nlet resultFileName = null;\n\nfileInput.addEventListener('change', (e) => {\n  const newFiles = Array.from(e.target.files);\n\n  newFiles.forEach((newFile) => {\n    const exists = selectedFiles.some(\n      (existingFile) =>\n        existingFile.name === newFile.name &&\n        existingFile.size === newFile.size &&\n        existingFile.lastModified === newFile.lastModified\n    );\n\n    if (!exists) {\n      selectedFiles.push(newFile);\n    }\n  });\n\n  hideDownloadButton();\n  renderFiles();\n\n  \n  fileInput.value = '';\n});\n\nfunction renderFiles() {\n  fileListUI.innerHTML = '';\n\n  if (selectedFiles.length === 0) {\n    emptyNote.style.display = 'block';\n    return;\n  }\n\n  emptyNote.style.display = 'none';\n\n  selectedFiles.forEach((file, index) => {\n    const div = document.createElement('div');\n    div.className = 'file-item';\n\n    div.innerHTML = `\n      <span class=\"file-name\" title=\"${escapeHtml(file.name)}\">${escapeHtml(file.name)}</span>\n      <button class=\"remove-btn\" onclick=\"removeFile(${index})\" title=\"Удалить файл\">✖</button>\n    `;\n\n    fileListUI.appendChild(div);\n  });\n}\n\nfunction removeFile(index) {\n  selectedFiles.splice(index, 1);\n  hideDownloadButton();\n  renderFiles();\n}\n\nfunction setStatus(text) {\n  statusBox.textContent = text;\n}\n\nfunction showDownloadButton(fileName) {\n  resultFileName = fileName;\n  downloadBtn.href = `${API_BASE}/download/${encodeURIComponent(fileName)}`;\n  downloadBtn.setAttribute('download', fileName);\n  downloadBtn.style.display = 'block';\n}\n\nfunction hideDownloadButton() {\n  resultFileName = null;\n  downloadBtn.style.display = 'none';\n  downloadBtn.href = '#';\n}\n\nfunction escapeHtml(str) {\n  return String(str)\n    .replaceAll('&', '&amp;')\n    .replaceAll('<', '&lt;')\n    .replaceAll('>', '&gt;')\n    .replaceAll('\"', '&quot;')\n    .replaceAll(\"'\", '&#039;');\n}\n\nasync function runProcess() {\n  if (selectedFiles.length === 0) {\n    setStatus('Сначала выберите файлы');\n    return;\n  }\n\n  hideDownloadButton();\n\n  try {\n    setStatus('Шаг 1/3: сброс...');\n    const resetResp = await fetch(`${N8N_BASE}/excel-reset`, {\n      method: 'POST'\n    });\n\n    if (!resetResp.ok) {\n      const errorText = await resetResp.text();\n      throw new Error(`Ошибка reset: ${errorText || resetResp.status}`);\n    }\n\n    setStatus('Шаг 2/3: загрузка файлов...');\n    const formData = new FormData();\n    selectedFiles.forEach(file => {\n      formData.append('files', file);\n    });\n\n    const uploadResp = await fetch(`${API_BASE}/upload`, {\n      method: 'POST',\n      body: formData\n    });\n\n    if (!uploadResp.ok) {\n      const errorText = await uploadResp.text();\n      throw new Error(`Ошибка upload: ${errorText || uploadResp.status}`);\n    }\n\n    let uploadData = null;\n    const uploadText = await uploadResp.text();\n\n    try {\n      uploadData = JSON.parse(uploadText);\n    } catch {\n      uploadData = uploadText;\n    }\n\n    console.log('UPLOAD RESPONSE:', uploadData);\n\n    setStatus('Шаг 3/3: обработка...');\n    const processResp = await fetch(`${N8N_BASE}/excel-process-nsfr`, {\n      method: 'POST'\n    });\n\n    if (!processResp.ok) {\n      const errorText = await processResp.text();\n      throw new Error(`Ошибка process: ${errorText || processResp.status}`);\n    }\n\n    const processData = await processResp.json();\n    const fileName = processData.file || processData.filename || processData.result;\n\n    if (!fileName) {\n      setStatus('Обработка завершена, но имя файла не пришло');\n      return;\n    }\n\n    showDownloadButton(fileName);\n    setStatus(`Готово.\\nИтоговый файл: ${fileName}`);\n  } catch (e) {\n    console.error(e);\n    setStatus('Ошибка:\\n' + e.message);\n    hideDownloadButton();\n  }\n}\n\nasync function resetAll() {\n  try {\n    await fetch(`${N8N_BASE}/excel-reset`, {\n      method: 'POST'\n    });\n  } catch (e) {\n    console.error('Ошибка reset:', e);\n  }\n\n  selectedFiles = [];\n  resultFileName = null;\n  fileInput.value = '';\n  fileListUI.innerHTML = '';\n  hideDownloadButton();\n  renderFiles();\n  setStatus('Сброшено');\n}\n\nrenderFiles();\n</script>\n\n</body>\n</html>",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        240,
+        0
+      ],
+      "id": "458030ad-346e-46dc-bc4b-b098a9814174",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://gateway:8080/nsfr-currency-excel/reset",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        240,
+        224
+      ],
+      "id": "a0ba5afc-a106-41c4-8901-7067c3bdeb21",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        480,
+        224
+      ],
+      "id": "995aaf2c-620b-4b8f-9d1e-72625f930a78",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "/excel-reset",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -16,
+        224
+      ],
+      "id": "7e633d7e-ab66-44e0-98ba-ccbdddb87154",
+      "name": "reset",
+      "webhookId": "97c1cc57-6038-4bb6-8f63-2b54a1dd5c1a"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "/excel-upload",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -16,
+        432
+      ],
+      "id": "7252d95f-91bd-4e75-a381-5f2970928caa",
+      "name": "upload",
+      "webhookId": "f2b1f401-49a4-4be4-8bbd-b4403fdd1942"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://gateway:8080/nsfr-currency-excel/upload",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "files",
+              "value": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        240,
+        432
+      ],
+      "id": "02e5adc9-4a1c-403d-b53f-133bb2eb1145",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "excel-process-nsfr",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -16,
+        640
+      ],
+      "id": "291664ce-b0ea-4554-bc81-031e1016c49d",
+      "name": "process",
+      "webhookId": "a46c088d-40fa-4aec-935c-1fa5a005bfdd"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://gateway:8080/nsfr-currency-excel/process",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        240,
+        640
+      ],
+      "id": "340f06bf-a4d3-4259-a923-34e6e1d10359",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        496,
+        432
+      ],
+      "id": "768952d1-d7b9-40a8-966a-0d8627e3fd94",
+      "name": "Respond to Webhook2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        496,
+        640
+      ],
+      "id": "2f0455e4-5b7e-411c-a5b5-43b4aada045d",
+      "name": "Respond to Webhook3"
+    },
+    {
+      "parameters": {
+        "path": "excel-download-nsfr",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -16,
+        880
+      ],
+      "id": "f3e59cf8-e39f-4a69-8e9d-13f6ee7213d0",
+      "name": "dowload",
+      "webhookId": "197e1f87-eaf4-4599-aceb-fe843e305ef9"
+    },
+    {
+      "parameters": {
+        "url": "=http://gateway:8080/nsfr-currency-excel/download/{{$json.query.file}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        240,
+        880
+      ],
+      "id": "113005cb-7f71-408a-86f6-936b0fd56efa",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        496,
+        880
+      ],
+      "id": "c53a32b0-09d1-49cd-92fb-d848e6c8135f",
+      "name": "Respond to Webhook4"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "reset": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "upload": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "process": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "dowload": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "58562c3e5ff3c6f0a83a3f8ebe938c1ec19011c66e8ff1620af2e0006c0b71f8"
+  }
+}

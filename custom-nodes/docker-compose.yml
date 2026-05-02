@@ -1,0 +1,33 @@
+services:
+  n8n:
+    build:
+      context: .
+      dockerfile: Dockerfile.n8n
+    ports:
+      - "${N8N_HOST_PORT:-5679}:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    environment:
+      N8N_HOST: ${N8N_HOST:-localhost}
+      N8N_PORT: 5678
+      N8N_PROTOCOL: ${N8N_PROTOCOL:-http}
+      N8N_CUSTOM_EXTENSIONS: /opt/n8n-custom
+      NODE_ENV: production
+      GENERIC_TIMEZONE: ${GENERIC_TIMEZONE:-Asia/Qyzylorda}
+      TZ: ${TZ:-Asia/Qyzylorda}
+    depends_on:
+      vertica-api:
+        condition: service_started
+    restart: unless-stopped
+
+  vertica-api:
+    build:
+      context: ./vertica/vertica-api
+    environment:
+      SERVER_PORT: 8080
+    expose:
+      - "8080"
+    restart: unless-stopped
+
+volumes:
+  n8n_data:

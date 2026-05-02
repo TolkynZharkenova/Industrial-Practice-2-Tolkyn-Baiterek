@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+pandas
+openpyxl
+requests
+beautifulsoup4
+selenium
+webdriver-manager
+xlrd

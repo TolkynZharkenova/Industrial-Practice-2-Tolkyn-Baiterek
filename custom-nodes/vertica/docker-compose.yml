@@ -1,0 +1,19 @@
+services:
+  n8n:
+    image: n8nio/n8n
+    ports:
+      - "5678:5678"
+    volumes:
+      - ./custom-nodes:/home/node/.n8n/custom
+    environment:
+      - N8N_CUSTOM_EXTENSIONS=/home/node/.n8n/custom
+
+  vertica-api:
+    build: ./vertica-api
+    ports:
+      - "8080:8080"
+    environment:
+      - VERTICA_HOST=${VERTICA_HOST}
+      - VERTICA_DB=${VERTICA_DB}
+      - VERTICA_USER=${VERTICA_USER}
+      - VERTICA_PASSWORD=${VERTICA_PASSWORD}

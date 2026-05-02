@@ -1,0 +1,224 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "path": "national-bank-excel",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        752,
+        464
+      ],
+      "id": "4eb69ef2-2b08-46ec-bb3d-db9d2616c1cb",
+      "name": "Page Webhook",
+      "webhookId": "national-bank-excel-page"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "html-001",
+              "name": "html",
+              "value": "<!DOCTYPE html>\n<html lang=\"ru\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>National Bank Excel</title>\n  <style>\n    * { box-sizing: border-box; }\n    html, body { margin: 0; padding: 0; min-height: 100%; }\n    body {\n      font-family: 'Segoe UI', Arial, sans-serif;\n      background: linear-gradient(135deg, #05386B, #379683);\n      display: flex;\n      align-items: center;\n      justify-content: center;\n      min-height: 100vh;\n      padding: 20px;\n      color: #05386B;\n    }\n    .card {\n      width: 100%;\n      max-width: 420px;\n      background: #f8fffb;\n      border-radius: 22px;\n      box-shadow: 0 20px 60px rgba(0,0,0,0.25);\n      padding: 28px;\n    }\n    h2 {\n      margin: 0 0 20px;\n      font-size: 24px;\n    }\n    .field { margin-bottom: 14px; }\n    label {\n      display: block;\n      margin-bottom: 6px;\n      font-size: 14px;\n      font-weight: 600;\n    }\n    input {\n      width: 100%;\n      height: 46px;\n      border: 1px solid #d7e6dd;\n      border-radius: 12px;\n      padding: 0 14px;\n      font-size: 15px;\n      outline: none;\n      background: #fff;\n    }\n    input:focus {\n      border-color: #5CDB95;\n      box-shadow: 0 0 0 3px rgba(92, 219, 149, 0.2);\n    }\n    button {\n      width: 100%;\n      height: 48px;\n      border: none;\n      border-radius: 12px;\n      font-size: 15px;\n      font-weight: 700;\n      cursor: pointer;\n      transition: .2s ease;\n      margin-top: 10px;\n      background: linear-gradient(135deg, #379683, #5CDB95);\n      color: #05386B;\n    }\n    button:hover { transform: translateY(-1px); }\n    button:disabled {\n      opacity: 0.65;\n      cursor: not-allowed;\n      transform: none;\n    }\n    #status {\n      margin-top: 16px;\n      min-height: 22px;\n      font-size: 14px;\n      font-weight: 600;\n      text-align: center;\n      white-space: pre-wrap;\n      word-break: break-word;\n    }\n    .hint {\n      margin-top: 10px;\n      font-size: 12px;\n      color: #4b6474;\n      text-align: center;\n    }\n    iframe {\n      display: none;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"card\">\n    <h2>Формирование Excel</h2>\n\n    <div class=\"field\">\n      <label for=\"year\">Год</label>\n      <input type=\"number\" id=\"year\" placeholder=\"Например: 2026\" />\n    </div>\n\n    <div class=\"field\">\n      <label for=\"month\">Месяц</label>\n      <input type=\"number\" id=\"month\" min=\"1\" max=\"12\" placeholder=\"1-12\" />\n    </div>\n\n    <div class=\"field\">\n      <label for=\"interval\">Интервал</label>\n      <input type=\"number\" id=\"interval\" placeholder=\"Например: 12\" />\n    </div>\n\n    <button id=\"runBtn\" type=\"button\" onclick=\"runProcess()\">Сформировать и скачать</button>\n\n    <div id=\"status\"></div>\n    <div class=\"hint\">Данные доступны только по последний полностью завершённый месяц</div>\n  </div>\n\n  <form\n    id=\"downloadForm\"\n    method=\"POST\"\n    action=\"/webhook/national-bank-excel-generate\"\n    target=\"downloadFrame\"\n    style=\"display:none;\"\n  >\n    <input type=\"hidden\" name=\"year\" id=\"formYear\" />\n    <input type=\"hidden\" name=\"month\" id=\"formMonth\" />\n    <input type=\"hidden\" name=\"interval\" id=\"formInterval\" />\n  </form>\n\n  <iframe name=\"downloadFrame\" id=\"downloadFrame\"></iframe>\n\n  <script>\n    function setStatus(text) {\n      document.getElementById('status').innerText = text;\n    }\n\n    function setRunning(isRunning) {\n      document.getElementById('runBtn').disabled = isRunning;\n    }\n\n    function runProcess() {\n      const year = Number(document.getElementById('year').value);\n      const month = Number(document.getElementById('month').value);\n      const interval = Number(document.getElementById('interval').value);\n\n      if (!year || !month || !interval) {\n        setStatus('Заполните все поля');\n        return;\n      }\n\n      if (month < 1 || month > 12) {\n        setStatus('Месяц должен быть от 1 до 12');\n        return;\n      }\n\n      const now = new Date();\n      const currentYear = now.getFullYear();\n      const currentMonth = now.getMonth() + 1;\n\n      let maxAvailableYear = currentYear;\n      let maxAvailableMonth = currentMonth - 1;\n\n      if (maxAvailableMonth === 0) {\n        maxAvailableMonth = 12;\n        maxAvailableYear -= 1;\n      }\n\n      if (\n        year > maxAvailableYear ||\n        (year === maxAvailableYear && month > maxAvailableMonth)\n      ) {\n        setStatus(\n          `Дата неправильная. Сейчас доступны данные только по ${String(maxAvailableMonth).padStart(2, '0')}.${maxAvailableYear}`\n        );\n        return;\n      }\n\n      document.getElementById('formYear').value = year;\n      document.getElementById('formMonth').value = month;\n      document.getElementById('formInterval').value = interval;\n\n      setRunning(true);\n      setStatus('Формирование файла...');\n\n      document.getElementById('downloadForm').submit();\n\n      setTimeout(() => {\n        setStatus('Запрос отправлен. Если файл сформирован, скачивание начнётся автоматически.');\n        setRunning(false);\n      }, 1500);\n    }\n  </script>\n</body>\n</html>",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        992,
+        464
+      ],
+      "id": "05345c8f-34fa-4830-b59d-f45a3497110a",
+      "name": "Build HTML"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1264,
+        464
+      ],
+      "id": "129825fd-6049-4c4f-8059-a85149f5c047",
+      "name": "Respond HTML"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "national-bank-excel-generate",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryBinary",
+        "options": {
+          "binaryPropertyName": "data"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        752,
+        720
+      ],
+      "id": "cbd769a5-9e67-4f59-aa37-119b9f5bb4c4",
+      "name": "Generate Webhook",
+      "webhookId": "national-bank-excel-generate"
+    },
+    {
+      "parameters": {
+        "jsCode": "const source = $json.body ?? $json;\nlet payload = source;\n\nif (typeof payload === 'string') {\n  try {\n    payload = JSON.parse(payload);\n  } catch (e) {\n    throw new Error('Request body is not valid JSON');\n  }\n}\n\nconst year = Number(payload.year);\nconst month = Number(payload.month);\nconst interval = Number(payload.interval);\n\nif (!year || !month || !interval) {\n  throw new Error('year, month and interval are required');\n}\n\nif (month < 1 || month > 12) {\n  throw new Error('month must be between 1 and 12');\n}\n\nconst now = new Date();\nconst currentYear = now.getFullYear();\nconst currentMonth = now.getMonth() + 1;\n\nlet maxAvailableYear = currentYear;\nlet maxAvailableMonth = currentMonth - 1;\n\nif (maxAvailableMonth === 0) {\n  maxAvailableMonth = 12;\n  maxAvailableYear -= 1;\n}\n\nif (\n  year > maxAvailableYear ||\n  (year === maxAvailableYear && month > maxAvailableMonth)\n) {\n  throw new Error(\n    `Invalid date. Data is available only up to ${String(maxAvailableMonth).padStart(2, '0')}.${maxAvailableYear}`\n  );\n}\n\nreturn [{\n  json: {\n    year,\n    month,\n    interval\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        992,
+        720
+      ],
+      "id": "efc850ca-97c3-4757-919f-3ab90b140740",
+      "name": "Normalize Input"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://gateway:8080/national-bank-excel/run",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1264,
+        720
+      ],
+      "id": "b2c8e887-3d7a-4399-9099-abd3ff1c73eb",
+      "name": "Call Backend Run"
+    },
+    {
+      "parameters": {
+        "url": "http://gateway:8080/national-bank-excel/download",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1520,
+        720
+      ],
+      "id": "8b6d0997-9732-4e01-ba10-8e5087437708",
+      "name": "Download File From Backend"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first();\nconst { year, month } = $('Normalize Input').first().json;\n\nif (!item.binary?.data) {\n  throw new Error('Binary file was not returned by backend');\n}\n\nitem.binary.data.fileName = `national-bank-${year}-${String(month).padStart(2, '0')}.xlsx`;\nitem.binary.data.mimeType = item.binary.data.mimeType || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';\n\nreturn [item];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1776,
+        720
+      ],
+      "id": "e1dff905-52da-4a3a-8770-bcf9283f69c1",
+      "name": "Set Download Filename"
+    }
+  ],
+  "connections": {
+    "Page Webhook": {
+      "main": [
+        [
+          {
+            "node": "Build HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build HTML": {
+      "main": [
+        [
+          {
+            "node": "Respond HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Input": {
+      "main": [
+        [
+          {
+            "node": "Call Backend Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Backend Run": {
+      "main": [
+        [
+          {
+            "node": "Download File From Backend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download File From Backend": {
+      "main": [
+        [
+          {
+            "node": "Set Download Filename",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "58562c3e5ff3c6f0a83a3f8ebe938c1ec19011c66e8ff1620af2e0006c0b71f8"
+  }
+}

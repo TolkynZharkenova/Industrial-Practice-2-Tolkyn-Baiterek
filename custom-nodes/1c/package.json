@@ -1,0 +1,33 @@
+{
+  "name": "n8n-nodes-1c",
+  "version": "0.1.0",
+  "description": "Custom n8n node for 1C integration",
+  "license": "MIT",
+  "author": "You",
+  "keywords": ["n8n-community-node"],
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+
+  "files": ["dist"],
+
+  "scripts": {
+    "build": "tsc && node scripts/copy-assets.js",
+    "dev": "tsc --watch"
+  },
+
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "nodes": [
+      "dist/nodes/OneC.node.js"
+    ],
+    "credentials": [
+      "dist/credentials/OneC.credentials.js"
+    ]
+  },
+
+  "devDependencies": {
+    "typescript": "^5.3.3",
+    "n8n-workflow": "^1.0.0",
+    "@types/node": "^22.0.0"
+  }
+}

@@ -1,0 +1,548 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "path": "upload",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        160,
+        -288
+      ],
+      "id": "af787d53-5168-44bc-a545-04afb0089a32",
+      "name": "Webhook3",
+      "webhookId": "cd87fed8-8d85-4bba-9f35-18479374bc4c"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{$json.body}}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        544,
+        -288
+      ],
+      "id": "b1401d29-0d16-456a-bc2e-3ead91951615",
+      "name": "Respond to Webhook3"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cd0fcb30-6b7a-4e09-b952-07076250a086",
+              "name": "body",
+              "value": "<!doctype html>\n<html lang=\"ru\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n  <title>Upload DOCX + PDFs</title>\n  <style>\n    :root{\n  /* Base */\n  --bg: #f4fbf7;        \n  --card: #ffffff;\n  --text: #1f3d2b;            \n  --muted: #6f8f7f;\n  --line: rgba(31,61,43,.12);\n\n  /* Brand green (под логотип) */\n  --accent: #2f7d4a;       \n  --accent-soft: #e6f4ec;   \n  --accent-light: #bfe7d1;  \n\n  --danger:#e55353;\n\n  --shadow: 0 20px 45px rgba(31,61,43,.08);\n  --radius: 18px;\n\n  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", monospace;\n  --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, \"Noto Sans\", sans-serif;\n}\n\n\n    *{ box-sizing:border-box; }\n    body{\n  margin:0;\n  font-family:var(--sans);\n  color:var(--text);\n  min-height:100vh;\n  display:flex;\n  align-items:center;\n  justify-content:center;\n  padding:28px;\n\n  background:\n    radial-gradient(900px 600px at 18% 10%, rgba(46, 160, 92, .22), transparent 60%),\n    radial-gradient(700px 520px at 82% 18%, rgba(245, 201, 68, .18), transparent 58%),\n    radial-gradient(900px 650px at 55% 95%, rgba(120, 220, 170, .18), transparent 60%),\n    radial-gradient(520px 420px at 10% 85%, rgba(255, 220, 120, .12), transparent 60%),\n    #f6fbf8;\n}\n\n\n    .wrap{ width:min(980px, 100%); }\n    .header{\n      display:flex;\n      justify-content:space-between;\n      gap:16px;\n      align-items:flex-end;\n      margin-bottom:18px;\n    }\n    .title{\n      font-size:28px;\n      letter-spacing:.2px;\n      margin:0;\n      font-weight:800;\n    }\n    .subtitle{\n      margin:6px 0 0;\n      color:var(--muted);\n      font-size:14px;\n    }\n    .card{\n  background: rgba(255,255,255,.72);\n  backdrop-filter: blur(14px);\n  -webkit-backdrop-filter: blur(14px);\n  border:1px solid rgba(47,125,74,.16);\n  border-radius:var(--radius);\n  box-shadow: 0 22px 60px rgba(31,61,43,.10);\n  overflow:hidden;\n}\n\n\n    .grid{\n      display:grid;\n      grid-template-columns: 1.2fr .8fr;\n    }\n    @media (max-width: 900px){\n      .grid{ grid-template-columns:1fr; }\n    }\n    .pane{\n      padding:18px;\n      border-right:1px solid var(--line);\n    }\n    @media (max-width: 900px){\n      .pane{ border-right:none; border-bottom:1px solid var(--line); }\n    }\n    .pane2{ padding:18px; }\n    .sectionTitle{\n      font-weight:700;\n      font-size:14px;\n      margin:0 0 10px;\n      color:var(--muted);\n      text-transform:uppercase;\n      letter-spacing:.9px;\n    }\n    .drop{\n  border:1px dashed rgba(47,125,74,.30);\n  border-radius:14px;\n  padding:14px;\n  background: rgba(255,255,255,.55);\n  backdrop-filter: blur(10px);\n  transition:.15s ease;\n}\n\n.drop.drag{\n  border-color: rgba(47,125,74,.65);\n  background: rgba(230,244,236,.75);\n  box-shadow: 0 0 0 6px rgba(245,201,68,.10);\n}\n\n    .row{\n      display:flex;\n      gap:12px;\n      flex-wrap:wrap;\n      align-items:center;\n      margin-bottom:12px;\n    }\n    .btn{\n  border:1px solid rgba(47,125,74,.18);\n  background: rgba(255,255,255,.75);\n  color: rgba(31,61,43,.92);\n  padding:10px 12px;\n  border-radius:12px;\n  cursor:pointer;\n  font-weight:650;\n  transition:.15s ease;\n  display:inline-flex;\n  gap:8px;\n  align-items:center;\n  user-select:none;\n  backdrop-filter: blur(10px);\n}\n\n.btn:hover{\n  transform: translateY(-1px);\n  background: rgba(230,244,236,.9); \n}\n\n.btn.primary{\n  border-color: rgba(47,125,74,.35);\n  background: rgba(47,125,74,.12);\n  color: rgba(31,61,43,.95);\n}\n.btn.primary:hover{\n  background: rgba(245,201,68,.14); \n}\n\n    .btn.success{\n  background: var(--accent-soft);\n  border-color: var(--accent-light);\n  color: var(--accent);\n}\n    .btn.danger{\n  background:#fff3f3;\n  border-color:#ffd6d6;\n  color:#b22;\n}\n    .hint{\n      color:var(--muted);\n      font-size:13px;\n      margin:8px 0 0;\n    }\n    input[type=file]{ display:none; }\n\n    .list{\n      margin-top:10px;\n      display:flex;\n      flex-direction:column;\n      gap:10px;\n    }\n    .item{\n  border:1px solid rgba(47,125,74,.18);\n  background: rgba(255,255,255,.78);\n  backdrop-filter: blur(10px);\n  -webkit-backdrop-filter: blur(10px);\n  border-radius:14px;\n  padding:10px 12px;\n  display:flex;\n  align-items:center;\n  justify-content:space-between;\n  gap:10px;\n  box-shadow: 0 10px 25px rgba(31,61,43,.06);\n}\n\n    .meta{\n      display:flex;\n      flex-direction:column;\n      min-width:0;\n      gap:4px;\n    }\n    .name{\n      font-weight:700;\n      overflow:hidden;\n      text-overflow:ellipsis;\n      white-space:nowrap;\n      max-width: 520px;\n    }\n    .small{\n      font-size:12px;\n      color:var(--muted);\n      font-family:var(--mono);\n    }\n \n.pill{\n  font-size:12px;\n  font-weight:800;\n  letter-spacing:.3px;\n  padding:5px 10px;\n  border-radius:999px;\n  white-space:nowrap;\n\n  color: rgba(31,61,43,.95);\n  border: 1px solid rgba(47,125,74,.28);\n  background: rgba(255,255,255,.92);\n  box-shadow: 0 6px 16px rgba(31,61,43,.08);\n}\n\n/* чуть больше читаемости внутри item */\n.item .small{\n  color: rgba(31,61,43,.60);\n}\n\n/* если хочешь визуально различать типы */\n.pill.pdf{\n  border-color: rgba(47,125,74,.35);\n  background: rgba(230,244,236,.95);\n}\n.pill.docx{\n  border-color: rgba(245,201,68,.45);\n  background: rgba(255,248,225,.95);\n}\n\n    .status{\n  font-family:var(--mono);\n  font-size:12px;\n  white-space:pre-wrap;\n  background: rgba(255,255,255,.70);\n  backdrop-filter: blur(12px);\n  -webkit-backdrop-filter: blur(12px);\n  border:1px solid rgba(47,125,74,.18);\n  border-radius:14px;\n  padding:12px;\n  min-height: 140px;\n  color: rgba(31,61,43,.92);\n}\n\n    .footer{\n      display:flex;\n      justify-content:space-between;\n      gap:10px;\n      align-items:center;\n      margin-top:12px;\n      flex-wrap:wrap;\n    }\n    .runid{\n      font-family:var(--mono);\n      font-size:12px;\n      color:var(--muted);\n    }\n\n.btn:disabled{\n  opacity:.55;\n  cursor:not-allowed;\n  transform:none !important;\n}\n  </style>\n</head>\n<body>\n  <div class=\"wrap\">\n    <div class=\"header\">\n      <div>\n        <h1 class=\"title\">Создание Чек-листа</h1>\n        <p class=\"subtitle\">Выберите DOCX и PDF(-ы)</p>\n      </div>\n      <div class=\"runid\" id=\"runid\"></div>\n    </div>\n\n    <div class=\"card\">\n      <div class=\"grid\">\n        <div class=\"pane\">\n          <p class=\"sectionTitle\">Файлы</p>\n\n          <div class=\"drop\" id=\"drop\">\n            <div class=\"row\">\n              <label class=\"btn\" for=\"docxInput\">Выбрать DOCX</label>\n              <label class=\"btn\" for=\"pdfInput\">Добавить PDF</label>\n              <button class=\"btn danger\" id=\"clearPdfBtn\" type=\"button\">Очистить PDF</button>\n            </div>\n\n            <input id=\"docxInput\" type=\"file\" accept=\".docx\" />\n            <input id=\"pdfInput\" type=\"file\" accept=\"application/pdf,.pdf\" multiple />\n\n            <div class=\"hint\">\n              Можно перетащить файлы сюда (DOCX + PDF). DOCX будет один, PDF - список.\n            </div>\n\n            <div class=\"list\" id=\"docxList\"></div>\n            <div class=\"list\" id=\"pdfList\"></div>\n          </div>\n\n          <div class=\"footer\">\n            <button class=\"btn success\" id=\"runBtn\" type=\"button\">▶ Run</button>\n            <span class=\"hint\">Нажмите Run после проверки списка.</span>\n          </div>\n        </div>\n\n        <div class=\"pane2\">\n          <p class=\"sectionTitle\">Статус</p>\n          <div class=\"status\" id=\"status\">Готово. Выберите файлы.</div>\n          <div class=\"footer\">\n            <button class=\"btn\" id=\"copyLogBtn\" type=\"button\">Copy log</button>\n            <button class=\"btn primary\" id=\"zipBtn\" type=\"button\" disabled>⬇ Скачать ZIP</button>\n            <button class=\"btn\" id=\"resetBtn\" type=\"button\">↩ Reset</button>\n          </div>\n        </div>\n      </div>\n    </div>\n  </div>\n\n<script>\n  const POST_URL = \"./upload-submit\";\n  const ZIP_URL = \"./download-zip\";\n\n  const state = {\n    docx: null,  \n    pdfs: [],    \n    run_id: null,\n    can_zip: false\n  };\n\n  const el = {\n    drop: document.getElementById(\"drop\"),\n    docxInput: document.getElementById(\"docxInput\"),\n    pdfInput: document.getElementById(\"pdfInput\"),\n    docxList: document.getElementById(\"docxList\"),\n    pdfList: document.getElementById(\"pdfList\"),\n    status: document.getElementById(\"status\"),\n    runBtn: document.getElementById(\"runBtn\"),\n    clearPdfBtn: document.getElementById(\"clearPdfBtn\"),\n    resetBtn: document.getElementById(\"resetBtn\"),\n    copyLogBtn: document.getElementById(\"copyLogBtn\"),\n    zipBtn: document.getElementById(\"zipBtn\"),\n    runid: document.getElementById(\"runid\")\n  };\n\n  function fmtBytes(bytes){\n    const units = [\"B\",\"KB\",\"MB\",\"GB\"];\n    let i=0, v=bytes;\n    while(v>=1024 && i<units.length-1){ v/=1024; i++; }\n    return (i===0? v : v.toFixed(1)) + \" \" + units[i];\n  }\n\n  function log(msg){\n    const t = new Date().toLocaleTimeString();\n    el.status.textContent += `\\n[${t}] ${msg}`;\n    el.status.scrollTop = el.status.scrollHeight;\n  }\n\n  function setStatus(text){\n    el.status.textContent = text;\n  }\n\n  function render(){\n   \n    el.docxList.innerHTML = \"\";\n    if (state.docx){\n      const div = document.createElement(\"div\");\n      div.className = \"item\";\n      div.innerHTML = `\n        <div class=\"meta\">\n          <div class=\"name\">${state.docx.name}</div>\n          <div class=\"small\">${fmtBytes(state.docx.size)} · ${state.docx.type || \"docx\"}</div>\n        </div>\n        <div style=\"display:flex; gap:8px; align-items:center;\">\n          <span class=\"pill docx\">DOCX</span>\n          <button class=\"btn danger\" type=\"button\" data-action=\"remove-docx\">✕</button>\n        </div>\n      `;\n      el.docxList.appendChild(div);\n      div.querySelector('[data-action=\"remove-docx\"]').onclick = () => {\n        state.docx = null;\n        el.docxInput.value = \"\";\n        render();\n        log(\"DOCX удалён\");\n      };\n    }\n\n    el.pdfList.innerHTML = \"\";\n    state.pdfs.forEach((f, idx) => {\n      const div = document.createElement(\"div\");\n      div.className = \"item\";\n      div.innerHTML = `\n        <div class=\"meta\">\n          <div class=\"name\">${f.name}</div>\n          <div class=\"small\">${fmtBytes(f.size)} · ${f.type || \"pdf\"}</div>\n        </div>\n        <div style=\"display:flex; gap:8px; align-items:center;\">\n          <span class=\"pill pdf\">PDF</span>\n          <button class=\"btn danger\" type=\"button\" data-idx=\"${idx}\">✕</button>\n        </div>\n      `;\n      div.querySelector(\"button[data-idx]\").onclick = (e) => {\n        const i = Number(e.currentTarget.getAttribute(\"data-idx\"));\n        state.pdfs.splice(i, 1);\n        render();\n        log(\"PDF удалён из списка\");\n      };\n      el.pdfList.appendChild(div);\n    });\n\n    el.runid.textContent = state.run_id ? `run_id: ${state.run_id}` : \"\";\n    el.zipBtn.disabled = !state.can_zip;\n  }\n\n  function addPdfs(fileList){\n    const incoming = Array.from(fileList).filter(f => (f.type === \"application/pdf\") || f.name.toLowerCase().endsWith(\".pdf\"));\n    if (!incoming.length) return;\n    // добавляем без дублей по name+size\n    incoming.forEach(f => {\n      const key = f.name + \"::\" + f.size;\n      const exists = state.pdfs.some(x => (x.name + \"::\" + x.size) === key);\n      if (!exists) state.pdfs.push(f);\n    });\n    render();\n    log(`Добавлено PDF: ${incoming.length}`);\n  }\n\n  function setDocx(file){\n    if (!file) return;\n    if (!file.name.toLowerCase().endsWith(\".docx\")){\n      log(\"Это не .docx\");\n      return;\n    }\n    state.docx = file;\n    render();\n    log(\"DOCX выбран\");\n  }\n\n  \n  el.docxInput.addEventListener(\"change\", (e) => setDocx(e.target.files[0]));\n  el.pdfInput.addEventListener(\"change\", (e) => addPdfs(e.target.files));\n\n  \n  [\"dragenter\",\"dragover\"].forEach(evt => {\n    el.drop.addEventListener(evt, (e) => {\n      e.preventDefault();\n      e.stopPropagation();\n      el.drop.classList.add(\"drag\");\n    });\n  });\n  [\"dragleave\",\"drop\"].forEach(evt => {\n    el.drop.addEventListener(evt, (e) => {\n      e.preventDefault();\n      e.stopPropagation();\n      el.drop.classList.remove(\"drag\");\n    });\n  });\n  el.drop.addEventListener(\"drop\", (e) => {\n    const files = e.dataTransfer.files;\n    \n    const docx = Array.from(files).find(f => f.name.toLowerCase().endsWith(\".docx\"));\n    const pdfs = Array.from(files).filter(f => f.name.toLowerCase().endsWith(\".pdf\"));\n    if (docx) setDocx(docx);\n    if (pdfs.length) addPdfs(pdfs);\n  });\n\n  \n  el.clearPdfBtn.onclick = () => {\n    state.pdfs = [];\n    el.pdfInput.value = \"\";\n    render();\n    log(\"Список PDF очищен\");\n  };\n\n \n  el.resetBtn.onclick = () => {\n    state.docx = null;\n    state.pdfs = [];\n    state.run_id = null;\n    state.can_zip = false;\n    el.docxInput.value = \"\";\n    el.pdfInput.value = \"\";\n    setStatus(\"Готово. Выберите файлы.\");\n    render();\n  };\n\n   \n  el.copyLogBtn.onclick = async () => {\n    try {\n      await navigator.clipboard.writeText(el.status.textContent);\n      log(\"Лог скопирован\");\n    } catch {\n      log(\"Не удалось скопировать лог (браузер запретил)\");\n    }\n  };\n\nel.zipBtn.onclick = async () => {\n  if (!state.run_id){\n    log(\"Нет run_id — сначала нажмите Run\");\n    return;\n  }\n  if (!ZIP_URL){\n    log(\"ZIP_URL не задан\");\n    return;\n  }\n\n  try{\n    log(\"Запрос ZIP...\");\n    const body = new URLSearchParams();\n    body.set(\"run_id\", state.run_id);\n\n    const res = await fetch(ZIP_URL, {\n      method: \"POST\",\n      body\n    });\n\n    if (!res.ok){\n      const errText = await res.text().catch(() => \"\");\n      setStatus(\"Ошибка ZIP:\\n\" + errText);\n      return;\n    }\n\n    const blob = await res.blob();\n\n    // имя файла (если сервер отдаёт content-disposition)\n    const cd = res.headers.get(\"content-disposition\") || \"\";\n    let filename = `${state.run_id}_downloaded_files.zip`;\n    const m = cd.match(/filename\\*=UTF-8''([^;]+)|filename=\"([^\"]+)\"/i);\n    if (m) filename = decodeURIComponent(m[1] || m[2]);\n\n    const url = URL.createObjectURL(blob);\n    const a = document.createElement(\"a\");\n    a.href = url;\n    a.download = filename;\n    document.body.appendChild(a);\n    a.click();\n    a.remove();\n    URL.revokeObjectURL(url);\n\n    log(\"ZIP скачан\");\n  } catch(err){\n    setStatus(\"Ошибка сети (ZIP):\\n\" + err);\n  }\n};\n\n \n  el.runBtn.onclick = async () => {\n  if (!state.docx){\n    setStatus(\"Ошибка: выберите DOCX.\");\n    return;\n  }\n  if (!state.pdfs.length){\n    setStatus(\"Ошибка: добавьте хотя бы один PDF.\");\n    return;\n  }\n  if (!POST_URL){\n    setStatus(\"Ошибка: укажите POST_URL в HTML.\");\n    return;\n  }\n\n  state.can_zip = false;\n  render();\n\n  setStatus(\"Отправка файлов...\");\n  const fd = new FormData();\n\n  fd.append(\"docx\", state.docx, state.docx.name);\n  state.pdfs.forEach((f, i) => fd.append(\"pdfs\" + i, f, f.name));\n  // ❌ НЕ отправляем run_id с фронта\n\n  try {\n    const res = await fetch(POST_URL, { method: \"POST\", body: fd });\n\n    if (!res.ok) {\n      const errText = await res.text().catch(() => \"\");\n      setStatus(\"Ошибка от сервера:\\n\" + errText);\n      return;\n    }\n\n    const rid = res.headers.get(\"x-run-id\") || res.headers.get(\"X-Run-Id\");\n    if (rid) state.run_id = rid;\n\n    const blob = await res.blob();\n\n    const cd = res.headers.get(\"content-disposition\") || \"\";\n    let filename = \"Чек-лист.xlsx\";\n    const m = cd.match(/filename\\*=UTF-8''([^;]+)|filename=\"([^\"]+)\"/i);\n    if (m) filename = decodeURIComponent(m[1] || m[2]);\n\n    const url = URL.createObjectURL(blob);\n    const a = document.createElement(\"a\");\n    a.href = url;\n    a.download = filename;\n    document.body.appendChild(a);\n    a.click();\n    a.remove();\n    URL.revokeObjectURL(url);\n\n    setStatus(\"Готово: XLSX скачан\");\n    state.can_zip = true;\n    render();\n\n  } catch (err) {\n    setStatus(\"Ошибка сети:\\n\" + err);\n  }\n};\n\n  render();\n</script>\n</body>\n</html>",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        352,
+        -288
+      ],
+      "id": "97b115bd-bae2-49c2-9229-5f363796d4f8",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "upload-submit",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        176,
+        288
+      ],
+      "id": "a8d5250a-9c99-4574-9db0-22f7a4371e41",
+      "name": "Webhook2",
+      "webhookId": "6ecd76c5-73d2-416b-b878-7fa58010ee3d"
+    },
+    {
+      "parameters": {
+        "jsCode": "const binary = items[0].binary || {};\nconst keys = Object.keys(binary);\n\nif (!keys.length) {\n  throw new Error('No files received in POST webhook');\n}\n\nif (!binary.docx) {\n  throw new Error('DOCX file not found (expected key: docx)');\n}\n\nconst docxName = binary.docx.fileName;\n\nconst PRICE_RE = /offer[_-]?appendix[_-]?9/i;\n\nconst pdfCandidates = keys.filter(k => {\n  const b = binary[k];\n  if (!b) return false;\n  const name = (b.fileName || '').toLowerCase();\n  const mime = (b.mimeType || '').toLowerCase();\n  return (\n    k.toLowerCase() === 'pdfs' ||\n    k.toLowerCase().startsWith('pdfs') ||\n    mime === 'application/pdf' ||\n    name.endsWith('.pdf')\n  );\n});\n\nif (!pdfCandidates.length) {\n  throw new Error(`PDF file not found. Got keys: ${keys.join(', ')}`);\n}\n\nlet pricePdfKey = null;\nlet pricePdfName = null;\n\nfor (const k of pdfCandidates) {\n  const name = (binary[k]?.fileName || '');\n  if (PRICE_RE.test(name)) {\n    pricePdfKey = k;\n    pricePdfName = name;\n    break;\n  }\n}\n\nconst nonPriceCandidates = pdfCandidates.filter(k => k !== pricePdfKey);\nconst pdfKey = nonPriceCandidates[0] || pdfCandidates[0];\n\nreturn [{\n  json: {\n    run_id: `run_${Date.now()}`,\n    docx_key: 'docx',\n    docx_name: docxName,\n\n    pdf_key: pdfKey,\n\n    price_pdf_name: pricePdfName,      \n    price_pdf_key: pricePdfKey       \n  },\n  binary\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        288
+      ],
+      "id": "f7523c00-8ecc-4f7a-8e7f-1d3c7791fd71",
+      "name": "Prepare1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const keys = Object.keys($binary).filter(k =>\n  ($binary[k]?.mimeType || '').toLowerCase() === 'application/pdf' ||\n  (($binary[k]?.fileName || '').toLowerCase().endsWith('.pdf')) ||\n  k.toLowerCase().startsWith('pdfs')\n);\n\nif (!keys.length) throw new Error('No PDF binaries found in $binary');\n\nreturn keys.map(k => ({\n  json: { ...$json, orig_pdf_key: k },\n  binary: { pdf: $binary[k] }  \n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        688,
+        576
+      ],
+      "id": "f5e9162a-2177-45f6-9c6c-be828aa771b7",
+      "name": "Make PDF items1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://gateway:8080/pdf-pipeline/upload",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "run_id",
+              "value": "={{$json.run_id}}"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "pdf"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 1800000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        912,
+        576
+      ],
+      "id": "93cccd3d-e47c-4078-8d45-254469d463e5",
+      "name": "Upload PDF1"
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "=X-Run-Id",
+                "value": "={{$json.run_id}}"
+              },
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Access-Control-Expose-Headers",
+                "value": "X-Run-Id, Content-Disposition"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1920,
+        304
+      ],
+      "id": "e35853ba-8f69-498d-9fe6-36f389cdd8b4",
+      "name": "Respond to Webhook2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://gateway:8080/pdf-pipeline/run",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"run_id\": \"{{$json.run_id}}\",\n  \"docx\": \"{{$json.docx_name}}\",\n  \"pdf_subdir\": \"pdfs\",\n  \"price_pdf\": \"{{$json.price_pdf_name}}\",\n  \"download_attachments\": false,\n  \"embed_images\": false\n}",
+        "options": {
+          "timeout": 1800000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1440,
+        304
+      ],
+      "id": "0d3ff117-a160-42c4-aea7-dd634245e083",
+      "name": "Run1"
+    },
+    {
+      "parameters": {
+        "url": "=http://gateway:8080/pdf-pipeline/result/{{$json.run_id}}",
+        "options": {
+          "timeout": 1800000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1664,
+        304
+      ],
+      "id": "25cdf351-ac7f-4e04-9610-d6d4749a1cc1",
+      "name": "Get excel1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://gateway:8080/pdf-pipeline/upload",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "run_id",
+              "value": "={{$json.run_id}}"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "docx"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 1800000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        672,
+        48
+      ],
+      "id": "e6cc0014-a99b-42a9-896e-a18794564bd5",
+      "name": "Upload docx1"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [items[0]];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1136,
+        576
+      ],
+      "id": "4524f3d2-39ff-4a5a-bfcd-a7ff3a577bac",
+      "name": "keep first1"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1248,
+        304
+      ],
+      "id": "7fd6e6bc-37d1-4cf0-8da9-76ce05b112bb",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "=http://gateway:8080/pdf-pipeline/cleanup/{{$json.run_id}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1040,
+        864
+      ],
+      "id": "c5ba0d34-4f15-4845-9501-bfbb75769d37",
+      "name": "Cleanup1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "download-zip",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        176,
+        864
+      ],
+      "id": "f5b1f7e8-339c-49c0-a2d0-1798bf90b2e2",
+      "name": "Webhook",
+      "webhookId": "d17d8860-4352-42a6-9bc0-4e7c45cd7258"
+    },
+    {
+      "parameters": {
+        "jsCode": "const run_id =\n  $json.body?.run_id ||\n  $json.run_id ||\n  $json.query?.run_id;\n\nif (!run_id) {\n  throw new Error('run_id is required');\n}\n\nreturn [{\n  json: { run_id }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        864
+      ],
+      "id": "d85e14e0-87c4-4c75-b821-b08adfddf088",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://gateway:8080/pdf-pipeline/download-zip",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "run_id",
+              "value": "={{$json.run_id}}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          },
+          "timeout": 1800000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        592,
+        864
+      ],
+      "id": "ca108959-edc0-46a1-8f2b-e0716034adfa",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/zip"
+              },
+              {
+                "name": "Content-Disposition",
+                "value": "=attachment; filename=\"{{$json.run_id}}_downloaded_files.zip\""
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        800,
+        864
+      ],
+      "id": "427452ab-18b2-40b8-8b93-c7983c724a62",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "connections": {
+    "Webhook3": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook2": {
+      "main": [
+        [
+          {
+            "node": "Prepare1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare1": {
+      "main": [
+        [
+          {
+            "node": "Upload docx1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Make PDF items1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make PDF items1": {
+      "main": [
+        [
+          {
+            "node": "Upload PDF1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload PDF1": {
+      "main": [
+        [
+          {
+            "node": "keep first1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook2": {
+      "main": [
+        []
+      ]
+    },
+    "Run1": {
+      "main": [
+        [
+          {
+            "node": "Get excel1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get excel1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "keep first1": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Run1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        [
+          {
+            "node": "Cleanup1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "58562c3e5ff3c6f0a83a3f8ebe938c1ec19011c66e8ff1620af2e0006c0b71f8"
+  }
+}

@@ -1,0 +1,617 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pm-dashboard-create-run",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b26396af-e573-4074-a2eb-cf009d8ca562",
+      "name": "Webhook Create Run",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        928,
+        -224
+      ],
+      "webhookId": "e8290e85-26e9-4826-8eef-3e1eac015ef5"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://gateway:8080/projects-dub-removal/run",
+        "options": {}
+      },
+      "id": "1465e4e6-527d-4cf9-9008-abfff3447d8f",
+      "name": "API Create Run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1168,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{$json}}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "d515bfd1-4354-419c-ace4-ce6ee7500fdc",
+      "name": "Respond Create Run",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.3,
+      "position": [
+        1408,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pm-dashboard-upload",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "1b4c27f0-6d76-431f-adea-927be6bf46f4",
+      "name": "Webhook Upload One File",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        928,
+        -32
+      ],
+      "webhookId": "58896efc-687f-4c76-ac69-b85041469f7f"
+    },
+    {
+      "parameters": {
+        "jsCode": "const runId =\n  $json.query?.run_id ||\n  $json.run_id ||\n  $json.body?.run_id;\n\nif (!runId) {\n  throw new Error('run_id is required');\n}\n\nconst binaryKeys = Object.keys($binary || {});\nif (!binaryKeys.length) {\n  throw new Error('binary file is missing');\n}\n\nconst firstKey = binaryKeys[0];\n\nreturn [\n  {\n    json: {\n      run_id: runId,\n      binaryPropertyName: firstKey\n    },\n    binary: $binary\n  }\n];"
+      },
+      "id": "d5784a83-4883-4e73-9885-0592877d9911",
+      "name": "Extract run_id + Binary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://gateway:8080/projects-dub-removal/upload/do/{{ $json.run_id }}",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "={{$json.binaryPropertyName}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f63ca52d-42e1-49d0-94dd-62586d298175",
+      "name": "API Upload File",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{$json}}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "185b635e-1340-4407-9bc4-1c0c88919f50",
+      "name": "Respond Upload",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.3,
+      "position": [
+        1680,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pm-dashboard-process",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "04e8463a-59db-4290-acc7-ec031d3a108f",
+      "name": "Webhook Process",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        928,
+        176
+      ],
+      "webhookId": "d5db94e1-caca-42d4-ac4a-46722f4ed328"
+    },
+    {
+      "parameters": {
+        "jsCode": "const runId =\n  $json.body?.run_id ||\n  $json.run_id ||\n  $json.query?.run_id;\n\nif (!runId) {\n  throw new Error('run_id is required');\n}\n\nreturn [\n  {\n    json: {\n      run_id: runId\n    }\n  }\n];"
+      },
+      "id": "8b630a65-1765-4680-8033-64435065878b",
+      "name": "Extract run_id for Process",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://gateway:8080/projects-dub-removal/process/{{$json.run_id}}",
+        "options": {
+          "timeout": 600000
+        }
+      },
+      "id": "ad31f514-00b2-4081-83ca-77b2992e7f19",
+      "name": "API Process",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{$json}}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "e3a0a5a8-c3e1-4cb1-9193-8162e0004f61",
+      "name": "Respond Process",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.3,
+      "position": [
+        1680,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "path": "pm-dashboard-download-final",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "ce1d2d2a-70d6-4c5e-9f85-c66f87036015",
+      "name": "Webhook Download Final",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        928,
+        400
+      ],
+      "webhookId": "38c905f7-41a9-4a29-aa51-4fd7d98629b7"
+    },
+    {
+      "parameters": {
+        "jsCode": "const runId = $json.query?.run_id || $json.run_id;\n\nif (!runId) {\n  throw new Error('run_id is required');\n}\n\nreturn [\n  {\n    json: { run_id: runId }\n  }\n];"
+      },
+      "id": "a58d90fb-3d2f-4c8a-acbc-b8f79f22eb53",
+      "name": "Extract run_id Final",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{'http://gateway:8080/projects-dub-removal/download/' + $json.run_id + '/final'}}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "c407d41a-7831-476d-ac50-e17d9d17ef3b",
+      "name": "API Download Final",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1408,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              },
+              {
+                "name": "Content-Disposition",
+                "value": "attachment; filename=\"Final_MASTER_Dashboard_CLEAN.xlsx\""
+              }
+            ]
+          }
+        }
+      },
+      "id": "62c66596-4ddc-4593-b9e1-103fd7f27b91",
+      "name": "Respond Final File",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.3,
+      "position": [
+        1648,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "path": "pm-dashboard-download-garbage",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "951614dd-6d89-47a6-af70-080126c619ba",
+      "name": "Webhook Download Garbage",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        928,
+        640
+      ],
+      "webhookId": "651f6609-7ca8-4267-9946-5ab72a8853ef"
+    },
+    {
+      "parameters": {
+        "jsCode": "const runId = $json.query?.run_id || $json.run_id;\n\nif (!runId) {\n  throw new Error('run_id is required');\n}\n\nreturn [\n  {\n    json: { run_id: runId }\n  }\n];"
+      },
+      "id": "cfd0a4fe-4380-45ac-9cf9-db9eb75e49d5",
+      "name": "Extract run_id Garbage",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{'http://gateway:8080/projects-dub-removal/download/' + $json.run_id + '/garbage'}}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "58cefa42-6bb2-471e-ab0a-7880c293aaf2",
+      "name": "API Download Garbage",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1408,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              },
+              {
+                "name": "Content-Disposition",
+                "value": "attachment; filename=\"MASTER_GARBAGE.xlsx\""
+              }
+            ]
+          }
+        }
+      },
+      "id": "0d9c27fc-e10f-47eb-9602-82e76febe013",
+      "name": "Respond Garbage File",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.3,
+      "position": [
+        1648,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "={{'http://gateway:8080/projects-dub-removal/delete/' + $json.run_id}}",
+        "options": {}
+      },
+      "id": "2c5b6b40-4de9-4a94-b660-1d4745b1169e",
+      "name": "API Delete Run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1952,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "path": "pm-dashboard-ui",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        928,
+        -432
+      ],
+      "id": "5bc6170f-16d4-4477-af03-f45620e7ea17",
+      "name": "Page Webhook",
+      "webhookId": "national-bank-excel-page"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "html-001",
+              "name": "html",
+              "value": "<!doctype html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\" />\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n<title>PM Dashboard</title>\n\n<style>\n:root {\n  --bg: linear-gradient(90deg, #dfe7df, #eef2eb, #f0ede3);\n\n  --card-bg: rgba(255,255,255,0.85);\n  --border: #d4ddd4;\n  --dashed: #c4d4c4;\n\n  --title: #1f3f2d;\n  --text: #2f4f3b;\n  --muted: #6c8a73;\n\n  --green: #2e7d4f;\n  --green-light: #e6f3ea;\n\n  --red: #c43d2f;\n  --red-light: #f7e8e5;\n\n  --radius: 18px;\n}\n\n* {\n  box-sizing: border-box;\n}\n\nbody {\n  margin: 0;\n  font-family: Inter, Arial, sans-serif;\n  background: var(--bg);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  min-height: 100vh;\n  padding: 28px;\n  color: var(--text);\n}\n\n.wrap {\n  width: 100%;\n  max-width: 1080px;\n  background: var(--card-bg);\n  border-radius: 28px;\n  padding: 28px;\n  box-shadow: 0 12px 30px rgba(0,0,0,0.08);\n}\n\nh1 {\n  margin: 0;\n  font-size: 28px;\n  font-weight: 700;\n  color: var(--title);\n}\n\n.subtitle {\n  margin-top: 8px;\n  color: var(--muted);\n  font-size: 15px;\n}\n\n.panel {\n  margin-top: 18px;\n  border: 1px solid var(--border);\n  border-radius: 22px;\n  padding: 18px;\n  background: rgba(255,255,255,0.18);\n}\n\n.section-title {\n  font-size: 16px;\n  font-weight: 700;\n  color: var(--green);\n  margin-bottom: 14px;\n  letter-spacing: 0.03em;\n}\n\n.drop-zone {\n  border: 1.5px dashed var(--dashed);\n  border-radius: 16px;\n  padding: 18px;\n  background: #f8fbf8;\n  cursor: pointer;\n  transition: 0.2s;\n}\n\n.drop-zone.dragover {\n  background: #eaf5ec;\n  border-color: var(--green);\n}\n\n.buttons {\n  display: flex;\n  gap: 10px;\n  margin-bottom: 12px;\n  flex-wrap: wrap;\n}\n\n.btn {\n  padding: 9px 16px;\n  border-radius: 12px;\n  border: 1px solid #c7d6c7;\n  background: var(--green-light);\n  color: var(--green);\n  font-weight: 600;\n  font-size: 14px;\n  cursor: pointer;\n  transition: 0.18s ease;\n  text-decoration: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n\n.btn:hover {\n  background: #dff0e4;\n}\n\n.btn:disabled {\n  opacity: 0.55;\n  cursor: not-allowed;\n}\n\n.btn-red {\n  background: var(--red-light);\n  border-color: #e0bdb8;\n  color: var(--red);\n}\n\n.hint {\n  font-size: 13px;\n  color: var(--muted);\n}\n\n.file-list {\n  margin-top: 10px;\n  font-size: 13px;\n}\n\n.file-empty {\n  color: #5d7363;\n}\n\n.file-item {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  padding: 8px 10px;\n  margin-top: 8px;\n  border: 1px solid #d9e3d9;\n  background: #ffffff;\n  border-radius: 10px;\n}\n\n.file-name {\n  min-width: 0;\n  overflow-wrap: anywhere;\n  color: var(--text);\n  flex: 1;\n}\n\n.file-remove {\n  flex-shrink: 0;\n  width: 28px;\n  height: 28px;\n  border-radius: 6px;\n  border: 1px solid #e0bdb8;\n  background: var(--red-light);\n  color: var(--red);\n  cursor: pointer;\n  font-size: 16px;\n  font-weight: 700;\n  line-height: 1;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  padding: 0;\n}\n\n.file-remove:hover {\n  filter: brightness(0.98);\n}\n\n.bottom {\n  margin-top: 16px;\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 16px;\n  flex-wrap: wrap;\n}\n\n.right-side {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  flex-wrap: wrap;\n}\n\n.status {\n  margin-top: 16px;\n  padding: 14px;\n  border-radius: 14px;\n  border: 1px solid var(--border);\n  background: #f5f8f5;\n  font-size: 13px;\n  white-space: pre-wrap;\n}\n\n.downloads {\n  margin-top: 12px;\n  display: flex;\n  gap: 10px;\n  flex-wrap: wrap;\n}\n\n.hidden {\n  display: none;\n}\n\ninput[type=file] {\n  display: none;\n}\n</style>\n</head>\n\n<body>\n<div class=\"wrap\">\n\n  <h1>Обработка PM Dashboard</h1>\n  <div class=\"subtitle\">Выберите .xlsx файл(ы) и запустите обработку</div>\n\n  <div class=\"panel\">\n    <div class=\"section-title\">ФАЙЛЫ</div>\n\n    <div id=\"dropZone\" class=\"drop-zone\">\n      <div class=\"buttons\">\n        <button id=\"chooseBtn\" class=\"btn\" type=\"button\">Выбрать XLSX</button>\n        <button id=\"clearFilesBtn\" class=\"btn btn-red\" type=\"button\">Очистить</button>\n      </div>\n\n      <div class=\"hint\">\n        Можно перетащить файлы сюда\n      </div>\n\n      <div id=\"fileList\" class=\"file-list\"></div>\n\n      <input id=\"files\" type=\"file\" multiple accept=\".xlsx\">\n    </div>\n\n    <div class=\"bottom\">\n      <button id=\"runBtn\" class=\"btn\" type=\"button\">▶ Run</button>\n\n      <div class=\"right-side\">\n        <button id=\"resetBtn\" class=\"btn\" type=\"button\">↻ Reset</button>\n      </div>\n    </div>\n\n    <div id=\"status\" class=\"status\">Готово к загрузке.</div>\n\n    <div id=\"downloads\" class=\"downloads hidden\">\n      <a id=\"finalBtn\" class=\"btn\" href=\"#\" download>Скачать итог</a>\n      <a id=\"garbageBtn\" class=\"btn btn-red\" href=\"#\" download>С ошибками</a>\n    </div>\n  </div>\n\n</div>\n\n<script>\nconst filesInput = document.getElementById('files');\nconst dropZone = document.getElementById('dropZone');\nconst chooseBtn = document.getElementById('chooseBtn');\nconst clearFilesBtn = document.getElementById('clearFilesBtn');\nconst fileList = document.getElementById('fileList');\n\nconst runBtn = document.getElementById('runBtn');\nconst resetBtn = document.getElementById('resetBtn');\nconst statusEl = document.getElementById('status');\nconst downloadsEl = document.getElementById('downloads');\nconst finalBtn = document.getElementById('finalBtn');\nconst garbageBtn = document.getElementById('garbageBtn');\n\nlet selectedFiles = [];\n\nfunction setStatus(msg) {\n  statusEl.textContent = msg;\n}\n\nfunction escapeHtml(text) {\n  return String(text)\n    .replaceAll('&', '&amp;')\n    .replaceAll('<', '&lt;')\n    .replaceAll('>', '&gt;')\n    .replaceAll('\"', '&quot;')\n    .replaceAll(\"'\", '&#039;');\n}\n\nfunction renderFileList() {\n  if (!selectedFiles.length) {\n    fileList.innerHTML = '<div class=\"file-empty\">Файлы не выбраны</div>';\n    return;\n  }\n\n  fileList.innerHTML = selectedFiles.map((file, index) => `\n    <div class=\"file-item\">\n      <div class=\"file-name\">• ${escapeHtml(file.name)}</div>\n      <button\n        class=\"file-remove\"\n        type=\"button\"\n        data-index=\"${index}\"\n        title=\"Удалить файл\"\n        aria-label=\"Удалить файл\"\n      >×</button>\n    </div>\n  `).join('');\n}\n\nfunction addFiles(files) {\n  const incoming = Array.from(files || []);\n  if (!incoming.length) return;\n\n  for (const file of incoming) {\n    const exists = selectedFiles.some(\n      f =>\n        f.name === file.name &&\n        f.size === file.size &&\n        f.lastModified === file.lastModified\n    );\n\n    if (!exists) {\n      selectedFiles.push(file);\n    }\n  }\n\n  renderFileList();\n}\n\nfunction clearAllFiles() {\n  selectedFiles = [];\n  renderFileList();\n}\n\nfunction removeFileAt(index) {\n  selectedFiles.splice(index, 1);\n  renderFileList();\n}\n\nfunction resetState() {\n  clearAllFiles();\n  filesInput.value = '';\n  downloadsEl.classList.add('hidden');\n  finalBtn.href = '#';\n  garbageBtn.href = '#';\n  setStatus('Готово к загрузке.');\n}\n\nchooseBtn.onclick = (e) => {\n  e.stopPropagation();\n  filesInput.click();\n};\n\nclearFilesBtn.onclick = (e) => {\n  e.stopPropagation();\n  clearAllFiles();\n  downloadsEl.classList.add('hidden');\n  finalBtn.href = '#';\n  garbageBtn.href = '#';\n  setStatus('Файлы очищены.');\n};\n\ndropZone.addEventListener('click', (e) => {\n  if (\n    e.target.closest('#chooseBtn') ||\n    e.target.closest('#clearFilesBtn') ||\n    e.target.closest('.file-remove')\n  ) {\n    return;\n  }\n  filesInput.click();\n});\n\ndropZone.addEventListener('dragover', e => {\n  e.preventDefault();\n  dropZone.classList.add('dragover');\n});\n\ndropZone.addEventListener('dragleave', () => {\n  dropZone.classList.remove('dragover');\n});\n\ndropZone.addEventListener('drop', e => {\n  e.preventDefault();\n  dropZone.classList.remove('dragover');\n  addFiles(e.dataTransfer.files);\n\n  downloadsEl.classList.add('hidden');\n  finalBtn.href = '#';\n  garbageBtn.href = '#';\n  setStatus('Файлы добавлены.');\n});\n\nfilesInput.onchange = () => {\n  addFiles(filesInput.files);\n  filesInput.value = '';\n  downloadsEl.classList.add('hidden');\n  finalBtn.href = '#';\n  garbageBtn.href = '#';\n  setStatus('Файлы добавлены.');\n};\n\nfileList.addEventListener('click', (e) => {\n  const btn = e.target.closest('.file-remove');\n  if (!btn) return;\n\n  const index = Number(btn.dataset.index);\n  if (Number.isNaN(index)) return;\n\n  removeFileAt(index);\n  downloadsEl.classList.add('hidden');\n  finalBtn.href = '#';\n  garbageBtn.href = '#';\n  setStatus('Файл удалён из списка.');\n});\n\n/* ЛОГИКА ОБРАБОТКИ */\nasync function createRun() {\n  const r = await fetch('/webhook/pm-dashboard-create-run', { method: 'POST' });\n  if (!r.ok) throw new Error('Не удалось создать run');\n  return await r.json();\n}\n\nasync function uploadOne(runId, file, index, total) {\n  const form = new FormData();\n  form.append('file', file, file.name);\n\n  const r = await fetch('/webhook/pm-dashboard-upload?run_id=' + encodeURIComponent(runId), {\n    method: 'POST',\n    body: form\n  });\n\n  if (!r.ok) {\n    const t = await r.text();\n    throw new Error('Ошибка загрузки файла ' + file.name + ': ' + t);\n  }\n\n  setStatus('Загружено ' + index + '/' + total + ': ' + file.name);\n  return await r.json();\n}\n\nasync function processRun(runId) {\n  const r = await fetch('/webhook/pm-dashboard-process?run_id=' + encodeURIComponent(runId), {\n    method: 'POST'\n  });\n\n  if (!r.ok) {\n    const t = await r.text();\n    throw new Error('Ошибка обработки: ' + t);\n  }\n\n  return await r.json();\n}\n\nrunBtn.onclick = async () => {\n  const files = [...selectedFiles];\n\n  if (!files.length) {\n    setStatus('Выбери хотя бы один файл');\n    return;\n  }\n\n  if (files.some(f => !f.name.toLowerCase().endsWith('.xlsx'))) {\n    setStatus('Разрешены только .xlsx файлы.');\n    return;\n  }\n\n  runBtn.disabled = true;\n  downloadsEl.classList.add('hidden');\n\n  try {\n    setStatus('Создаю run...');\n    const { run_id } = await createRun();\n\n    for (let i = 0; i < files.length; i++) {\n      await uploadOne(run_id, files[i], i + 1, files.length);\n    }\n\n    setStatus('Обработка...');\n    await processRun(run_id);\n\n    finalBtn.href = '/webhook/pm-dashboard-download-final?run_id=' + encodeURIComponent(run_id);\n    garbageBtn.href = '/webhook/pm-dashboard-download-garbage?run_id=' + encodeURIComponent(run_id);\n\n    downloadsEl.classList.remove('hidden');\n    setStatus('Готово ✔');\n  } catch (e) {\n    setStatus(e.message || String(e));\n  } finally {\n    runBtn.disabled = false;\n  }\n};\n\nresetBtn.onclick = resetState;\n\nrenderFileList();\n</script>\n</body>\n</html>",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1168,
+        -432
+      ],
+      "id": "806905cd-85d8-4c36-9d41-d7174eaa6733",
+      "name": "Build HTML"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1440,
+        -432
+      ],
+      "id": "b20bd214-62e7-450d-a3fd-49cfd48cc31a",
+      "name": "Respond HTML"
+    }
+  ],
+  "connections": {
+    "Webhook Create Run": {
+      "main": [
+        [
+          {
+            "node": "API Create Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API Create Run": {
+      "main": [
+        [
+          {
+            "node": "Respond Create Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Upload One File": {
+      "main": [
+        [
+          {
+            "node": "Extract run_id + Binary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract run_id + Binary": {
+      "main": [
+        [
+          {
+            "node": "API Upload File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API Upload File": {
+      "main": [
+        [
+          {
+            "node": "Respond Upload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Process": {
+      "main": [
+        [
+          {
+            "node": "Extract run_id for Process",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract run_id for Process": {
+      "main": [
+        [
+          {
+            "node": "API Process",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API Process": {
+      "main": [
+        [
+          {
+            "node": "Respond Process",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Download Final": {
+      "main": [
+        [
+          {
+            "node": "Extract run_id Final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract run_id Final": {
+      "main": [
+        [
+          {
+            "node": "API Download Final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API Download Final": {
+      "main": [
+        [
+          {
+            "node": "Respond Final File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Download Garbage": {
+      "main": [
+        [
+          {
+            "node": "Extract run_id Garbage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract run_id Garbage": {
+      "main": [
+        [
+          {
+            "node": "API Download Garbage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API Download Garbage": {
+      "main": [
+        [
+          {
+            "node": "Respond Garbage File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond Garbage File": {
+      "main": [
+        [],
+        [
+          {
+            "node": "API Delete Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Page Webhook": {
+      "main": [
+        [
+          {
+            "node": "Build HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build HTML": {
+      "main": [
+        [
+          {
+            "node": "Respond HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "58562c3e5ff3c6f0a83a3f8ebe938c1ec19011c66e8ff1620af2e0006c0b71f8"
+  }
+}
