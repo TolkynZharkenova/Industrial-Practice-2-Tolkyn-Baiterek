@@ -1,0 +1,61 @@
+version: "3.9"
+
+services:
+  pg:
+    image: postgres:16
+    container_name: pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: skud
+      POSTGRES_USER: 
+      POSTGRES_PASSWORD: 
+      TZ: Asia/Almaty
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - skud-net
+
+  skud-api:
+    build: .
+    container_name: skud-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      TZ: Asia/Almaty
+    ports:
+      - "8000:8000"
+    volumes:
+      - skud_data:/data
+      - ./skud/reference_data.xlsx:/reference_data.xlsx
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - skud-net
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: n8n
+    restart: unless-stopped
+    ports:
+      - "5679:5678"
+    environment:
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - TZ=Asia/Almaty
+      - GENERIC_TIMEZONE=Asia/Almaty
+    volumes:
+      - n8n_data:/home/node/.n8n
+    networks:
+      - skud-net
+
+volumes:
+  pg_data:
+  n8n_data:
+  skud_data:
+
+networks:
+  skud-net:
+    driver: bridge
